@@ -14,11 +14,13 @@ return new class extends Migration {
             $table->id();
             $table->foreignId('transaction_id')
                 ->constrained('transactions')
-                ->restrictOnDelete();
+                ->cascadeOnDelete();
             $table->foreignId('item_id')
                 ->constrained('items')
                 ->restrictOnDelete();
-            $table->unsignedInteger('quantity');
+            $table->unsignedInteger('quantity')->default(1);
+            $table->enum('condition_on_borrow', ['baik', 'rusak_ringan'])->default('baik');
+            $table->enum('condition_on_return', ['baik', 'rusak_ringan', 'rusak_berat'])->nullable();
             $table->text('note')->nullable();
             $table->timestamps();
         });

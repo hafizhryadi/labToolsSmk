@@ -12,13 +12,22 @@ return new class extends Migration {
     {
         Schema::create('transactions', function (Blueprint $table) {
             $table->id();
+            $table->string('transaction_code')->unique()->nullable();
             $table->foreignId('user_id')
                 ->constrained('users')
                 ->restrictOnDelete();
             $table->date('transaction_date');
             $table->date('return_date')->nullable();
             $table->date('actual_return_date')->nullable();
-            $table->enum('status', ['dipinjam', 'dikembalikan', 'terlambat'])->default('dipinjam');
+            $table->enum('status', [
+                'menunggu_verifikasi',
+                'dipinjam',
+                'dikembalikan',
+                'ditolak',
+                'terlambat',
+            ])->default('menunggu_verifikasi');
+            $table->text('purpose')->nullable();
+            $table->text('admin_notes')->nullable();
             $table->timestamps();
             $table->softDeletes();
         });

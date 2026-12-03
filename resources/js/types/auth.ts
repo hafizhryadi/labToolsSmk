@@ -1,6 +1,7 @@
 export type User = {
     id: number;
     name: string;
+    role: 'admin' | 'siswa' | 'guru';
     email: string;
     avatar?: string;
     email_verified_at: string | null;

@@ -12,20 +12,32 @@ class Transaction extends Model
     use SoftDeletes;
 
     protected $fillable = [
+        'transaction_code',
         'user_id',
         'transaction_date',
         'return_date',
         'actual_return_date',
         'status',
+        'purpose',
+        'admin_notes',
     ];
 
     protected function casts(): array
     {
         return [
-            'transaction_date' => 'date',
-            'return_date' => 'date',
-            'actual_return_date' => 'date',
+            'transaction_date' => 'date:Y-m-d',
+            'return_date' => 'date:Y-m-d',
+            'actual_return_date' => 'date:Y-m-d',
         ];
+    }
+
+    protected static function booted(): void
+    {
+        static::creating(function (Transaction $transaction) {
+            if (empty($transaction->transaction_code)) {
+                $transaction->transaction_code = 'TRX-' . date('Ymd') . '-' . strtoupper(substr(uniqid(), -5));
+            }
+        });
     }
 
     public function user(): BelongsTo

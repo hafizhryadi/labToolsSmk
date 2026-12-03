@@ -16,10 +16,14 @@ class Item extends Model
         'item_type',
         'item_stock',
         'item_unit',
+        'description',
+        'condition',
+        'last_maintenance_date',
     ];
 
     protected $casts = [
         'item_stock' => 'integer',
+        'last_maintenance_date' => 'date',
     ];
 
     public function transactionDetails(): HasMany

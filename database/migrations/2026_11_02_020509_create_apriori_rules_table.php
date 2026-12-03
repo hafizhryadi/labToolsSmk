@@ -17,6 +17,7 @@ return new class extends Migration
             $table->json('consequent');
             $table->decimal('support', 5, 2);
             $table->decimal('confidence', 5, 2);
+            $table->decimal('lift', 8, 4)->nullable();
             $table->timestamps();
         });
     }

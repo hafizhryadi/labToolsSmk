@@ -15,9 +15,12 @@ return new class extends Migration
             $table->id();
             $table->string('item_code')->unique();
             $table->string('item_name');
-            $table->enum('item_type', ['alat', 'bahan']);
+            $table->enum('item_type', ['alat', 'bahan'])->default('alat');
             $table->unsignedInteger('item_stock');
             $table->string('item_unit');
+            $table->text('description')->nullable();
+            $table->enum('condition', ['baik', 'rusak_ringan', 'butuh_perawatan'])->default('baik');
+            $table->date('last_maintenance_date')->nullable();
             $table->timestamps();
             $table->softDeletes();
         });

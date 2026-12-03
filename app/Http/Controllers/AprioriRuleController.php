@@ -3,35 +3,76 @@
 namespace App\Http\Controllers;
 
 use App\Models\AprioriRule;
+use App\Models\Item;
+use App\Services\AprioriService;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
 
 class AprioriRuleController extends Controller
 {
+    public function __construct(
+        protected AprioriService $aprioriService
+    ) {}
+
     /**
-     * Display a listing of the resource.
+     * Display a listing of the Apriori rules with human-readable item names and predictive maintenance insights.
      */
     public function index(Request $request)
     {
-        $rules = AprioriRule::query()->latest()->paginate(15)->withQueryString();
+        $itemsById = Item::withTrashed()->get()->keyBy('id');
+
+        $rulesQuery = AprioriRule::query()
+            ->orderByDesc('confidence')
+            ->orderByDesc('support');
+
+        $rules = $rulesQuery->paginate(15)->withQueryString();
+
+        // Transform antecedent and consequent IDs to item names for rich UI
+        $rules->getCollection()->transform(function ($rule) use ($itemsById) {
+            $rule->antecedent_items = collect($rule->antecedent)->map(function ($id) use ($itemsById) {
+                return $itemsById->get($id)?->item_name ?? "Item #{$id}";
+            })->all();
+
+            $rule->consequent_items = collect($rule->consequent)->map(function ($id) use ($itemsById) {
+                return $itemsById->get($id)?->item_name ?? "Item #{$id}";
+            })->all();
+
+            return $rule;
+        });
+
+        $insights = $this->aprioriService->getPredictiveMaintenanceInsights();
 
         return $request->expectsJson()
-            ? response()->json($rules)
-            : inertia('apriori-rules/index', ['rules' => $rules]);
+            ? response()->json(['rules' => $rules, 'insights' => $insights])
+            : inertia('apriori-rules/index', [
+                'rules' => $rules,
+                'insights' => $insights,
+            ]);
     }
 
     /**
-     * Show the form for creating a new resource.
+     * Trigger recalculation / mining of Apriori association rules.
      */
-    public function create(Request $request)
+    public function calculate(Request $request)
     {
-        return $request->expectsJson()
-            ? response()->json(['rule' => null])
-            : inertia('apriori-rules/create');
+        $request->validate([
+            'min_support' => ['nullable', 'numeric', 'min:1', 'max:100'],
+            'min_confidence' => ['nullable', 'numeric', 'min:1', 'max:100'],
+        ]);
+
+        $minSupport = (float) $request->input('min_support', 15.0);
+        $minConfidence = (float) $request->input('min_confidence', 40.0);
+
+        $result = $this->aprioriService->generateRules($minSupport, $minConfidence);
+
+        return redirect()->route('apriori-rules.index')->with(
+            'success',
+            "Algoritma Apriori berhasil dijalankan! Menghasilkan {$result['rules_generated']} aturan asosiasi dari {$result['transactions_count']} transaksi."
+        );
     }
 
     /**
-     * Store a newly created resource in storage.
+     * Store a manually created rule if needed.
      */
     public function store(Request $request): Response
     {
@@ -45,56 +86,18 @@ class AprioriRuleController extends Controller
 
         return $request->expectsJson()
             ? response()->json($rule, 201)
-            : to_route('apriori-rules.index');
+            : redirect()->route('apriori-rules.index')->with('success', 'Aturan Apriori berhasil disimpan.');
     }
 
     /**
-     * Display the specified resource.
-     */
-    public function show(Request $request, AprioriRule $aprioriRule)
-    {
-        return $request->expectsJson()
-            ? response()->json($aprioriRule)
-            : inertia('apriori-rules/show', ['rule' => $aprioriRule]);
-    }
-
-    /**
-     * Show the form for editing the specified resource.
-     */
-    public function edit(Request $request, AprioriRule $aprioriRule)
-    {
-        return $request->expectsJson()
-            ? response()->json($aprioriRule)
-            : inertia('apriori-rules/edit', ['rule' => $aprioriRule]);
-    }
-
-    /**
-     * Update the specified resource in storage.
-     */
-    public function update(Request $request, AprioriRule $aprioriRule): Response
-    {
-        $aprioriRule->update($request->validate([
-            'antecedent' => ['required', 'array'],
-            'consequent' => ['required', 'array'],
-            'support' => ['required', 'numeric', 'between:0,100'],
-            'confidence' => ['required', 'numeric', 'between:0,100'],
-            'lift' => ['nullable', 'numeric', 'min:0'],
-        ]));
-
-        return $request->expectsJson()
-            ? response()->json($aprioriRule->fresh())
-            : to_route('apriori-rules.index');
-    }
-
-    /**
-     * Remove the specified resource from storage.
+     * Remove the specified rule from storage.
      */
     public function destroy(Request $request, AprioriRule $aprioriRule): Response
     {
         $aprioriRule->delete();
 
         return $request->expectsJson()
-            ? response()->json(status: 204)
-            : to_route('apriori-rules.index');
+            ? response()->noContent()
+            : redirect()->route('apriori-rules.index')->with('success', 'Aturan Apriori berhasil dihapus.');
     }
 }

@@ -3,27 +3,65 @@
 namespace App\Http\Controllers;
 
 use App\Models\Transaction;
+use App\Models\TransactionDetail;
 use App\Models\User;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Symfony\Component\HttpFoundation\Response;
 
 class TransactionController extends Controller
 {
     /**
-     * Display a listing of the resource.
+     * Display a listing of the resource with filters.
      */
     public function index(Request $request)
     {
+        $status = $request->input('status');
+        $search = $request->string('search')->trim()->toString();
+
         $transactions = Transaction::query()
             ->with(['user', 'details.item'])
-            ->latest('transaction_date')
+            ->when($status && $status !== 'all', function ($query) use ($status) {
+                $query->where('status', $status);
+            })
+            ->when($search, function ($query) use ($search) {
+                $query->where(function ($q) use ($search) {
+                    $q->where('transaction_code', 'like', "%{$search}%")
+                        ->orWhere('purpose', 'like', "%{$search}%")
+                        ->orWhereHas('user', function ($uq) use ($search) {
+                            $uq->where('name', 'like', "%{$search}%")
+                                ->orWhere('nomor_induk', 'like', "%{$search}%");
+                        })
+                        ->orWhereHas('details.item', function ($iq) use ($search) {
+                            $iq->where('item_name', 'like', "%{$search}%")
+                                ->orWhere('item_code', 'like', "%{$search}%");
+                        });
+                });
+            })
+            ->latest()
             ->paginate(15)
             ->withQueryString();
 
+        $counts = [
+            'all' => Transaction::count(),
+            'menunggu_verifikasi' => Transaction::where('status', 'menunggu_verifikasi')->count(),
+            'dipinjam' => Transaction::where('status', 'dipinjam')->count(),
+            'dikembalikan' => Transaction::where('status', 'dikembalikan')->count(),
+            'ditolak' => Transaction::where('status', 'ditolak')->count(),
+        ];
+
         return $request->expectsJson()
             ? response()->json($transactions)
-            : inertia('transactions/index', ['transactions' => $transactions]);
+            : inertia('transactions/index', [
+                'transactions' => $transactions,
+                'filters' => [
+                    'status' => $status ?? 'all',
+                    'search' => $search,
+                ],
+                'counts' => $counts,
+            ]);
     }
 
     /**
@@ -31,7 +69,7 @@ class TransactionController extends Controller
      */
     public function create(Request $request)
     {
-        $users = User::query()->orderBy('name')->get(['id', 'name']);
+        $users = User::query()->orderBy('name')->get(['id', 'name', 'nomor_induk', 'role']);
 
         return $request->expectsJson()
             ? response()->json(['users' => $users])
@@ -43,17 +81,21 @@ class TransactionController extends Controller
      */
     public function store(Request $request): Response
     {
-        $transaction = Transaction::create($request->validate([
+        $data = $request->validate([
             'user_id' => ['required', 'integer', Rule::exists('users', 'id')->whereNull('deleted_at')],
             'transaction_date' => ['required', 'date'],
             'return_date' => ['nullable', 'date', 'after_or_equal:transaction_date'],
             'actual_return_date' => ['nullable', 'date', 'after_or_equal:transaction_date'],
-            'status' => ['required', Rule::in(['dipinjam', 'dikembalikan', 'terlambat'])],
-        ]));
+            'status' => ['required', Rule::in(['menunggu_verifikasi', 'dipinjam', 'dikembalikan', 'ditolak', 'terlambat'])],
+            'purpose' => ['nullable', 'string', 'max:500'],
+            'admin_notes' => ['nullable', 'string', 'max:500'],
+        ]);
+
+        $transaction = Transaction::create($data);
 
         return $request->expectsJson()
             ? response()->json($transaction->load('user'), 201)
-            : to_route('transactions.index');
+            : redirect()->route('transactions.index')->with('success', 'Transaksi berhasil dibuat.');
     }
 
     /**
@@ -73,7 +115,8 @@ class TransactionController extends Controller
      */
     public function edit(Request $request, Transaction $transaction)
     {
-        $users = User::query()->orderBy('name')->get(['id', 'name']);
+        $users = User::query()->orderBy('name')->get(['id', 'name', 'nomor_induk', 'role']);
+        $transaction->load(['details.item']);
 
         return $request->expectsJson()
             ? response()->json(['transaction' => $transaction, 'users' => $users])
@@ -85,17 +128,89 @@ class TransactionController extends Controller
      */
     public function update(Request $request, Transaction $transaction): Response
     {
-        $transaction->update($request->validate([
+        $data = $request->validate([
             'user_id' => ['required', 'integer', Rule::exists('users', 'id')->whereNull('deleted_at')],
             'transaction_date' => ['required', 'date'],
             'return_date' => ['nullable', 'date', 'after_or_equal:transaction_date'],
             'actual_return_date' => ['nullable', 'date', 'after_or_equal:transaction_date'],
-            'status' => ['required', Rule::in(['dipinjam', 'dikembalikan', 'terlambat'])],
-        ]));
+            'status' => ['required', Rule::in(['menunggu_verifikasi', 'dipinjam', 'dikembalikan', 'ditolak', 'terlambat'])],
+            'purpose' => ['nullable', 'string', 'max:500'],
+            'admin_notes' => ['nullable', 'string', 'max:500'],
+        ]);
+
+        $transaction->update($data);
 
         return $request->expectsJson()
             ? response()->json($transaction->fresh()->load('user'))
-            : to_route('transactions.index');
+            : redirect()->route('transactions.index')->with('success', 'Transaksi berhasil diperbarui.');
+    }
+
+    /**
+     * Verifikasi / Setujui peminjaman alat (Status: menunggu_verifikasi -> dipinjam).
+     */
+    public function approve(Request $request, Transaction $transaction)
+    {
+        if ($transaction->status !== 'menunggu_verifikasi') {
+            return back()->with('error', 'Transaksi ini tidak dalam status menunggu verifikasi.');
+        }
+
+        $transaction->update([
+            'status' => 'dipinjam',
+            'admin_notes' => $request->input('admin_notes', 'Disetujui oleh admin laboratorium.'),
+        ]);
+
+        return back()->with('success', 'Pengajuan peminjaman berhasil diverifikasi dan disetujui.');
+    }
+
+    /**
+     * Tolak pengajuan peminjaman.
+     */
+    public function reject(Request $request, Transaction $transaction)
+    {
+        if ($transaction->status !== 'menunggu_verifikasi') {
+            return back()->with('error', 'Transaksi ini tidak dalam status menunggu verifikasi.');
+        }
+
+        $transaction->update([
+            'status' => 'ditolak',
+            'admin_notes' => $request->input('admin_notes', 'Ditolak oleh admin laboratorium.'),
+        ]);
+
+        return back()->with('success', 'Pengajuan peminjaman telah ditolak.');
+    }
+
+    /**
+     * Konfirmasi pengembalian alat (Status: dipinjam -> dikembalikan).
+     */
+    public function markAsReturned(Request $request, Transaction $transaction)
+    {
+        if (!in_array($transaction->status, ['dipinjam', 'terlambat'], true)) {
+            return back()->with('error', 'Transaksi ini belum/tidak berstatus dipinjam.');
+        }
+
+        DB::transaction(function () use ($request, $transaction) {
+            $transaction->update([
+                'status' => 'dikembalikan',
+                'actual_return_date' => Carbon::now()->toDateString(),
+                'admin_notes' => $request->input('admin_notes', 'Peralatan telah dikembalikan.'),
+            ]);
+
+            // Jika ada info kondisi pengembalian per item detail
+            if ($request->has('details') && is_array($request->input('details'))) {
+                foreach ($request->input('details') as $detailData) {
+                    if (isset($detailData['id'])) {
+                        TransactionDetail::where('id', $detailData['id'])
+                            ->where('transaction_id', $transaction->id)
+                            ->update([
+                                'condition_on_return' => $detailData['condition_on_return'] ?? 'baik',
+                                'note' => $detailData['note'] ?? null,
+                            ]);
+                    }
+                }
+            }
+        });
+
+        return back()->with('success', 'Peralatan berhasil dikonfirmasi pengembaliannya.');
     }
 
     /**
@@ -106,7 +221,7 @@ class TransactionController extends Controller
         $transaction->delete();
 
         return $request->expectsJson()
-            ? response()->json(status: 204)
-            : to_route('transactions.index');
+            ? response()->noContent()
+            : redirect()->route('transactions.index')->with('success', 'Transaksi berhasil dihapus.');
     }
 }

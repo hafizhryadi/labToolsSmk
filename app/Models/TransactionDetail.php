@@ -11,15 +11,14 @@ class TransactionDetail extends Model
         'transaction_id',
         'item_id',
         'quantity',
+        'condition_on_borrow',
+        'condition_on_return',
         'note',
     ];
 
-    protected function casts(): array
-    {
-        return [
-            'quantity' => 'integer',
-        ];
-    }
+    protected $casts = [
+        'quantity' => 'integer',
+    ];
 
     public function transaction(): BelongsTo
     {

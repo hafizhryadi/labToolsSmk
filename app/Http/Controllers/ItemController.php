@@ -14,14 +14,49 @@ class ItemController extends Controller
      */
     public function index(Request $request)
     {
+        $search = $request->string('search')->trim()->toString();
+        $condition = $request->input('condition');
+        $type = $request->input('type');
+
         $items = Item::query()
+            ->when($search, function ($query) use ($search) {
+                $query->where(function ($q) use ($search) {
+                    $q->where('item_name', 'like', "%{$search}%")
+                        ->orWhere('item_code', 'like', "%{$search}%");
+                });
+            })
+            ->when($type && $type !== 'all', function ($query) use ($type) {
+                $query->where('item_type', $type);
+            })
+            ->when($condition && $condition !== 'all', function ($query) use ($condition) {
+                if ($condition === 'perawatan') {
+                    $query->whereIn('condition', ['butuh_perawatan', 'rusak_ringan']);
+                } else {
+                    $query->where('condition', $condition);
+                }
+            })
             ->latest()
             ->paginate(15)
             ->withQueryString();
 
+        $counts = [
+            'all' => Item::count(),
+            'alat' => Item::where('item_type', 'alat')->count(),
+            'bahan' => Item::where('item_type', 'bahan')->count(),
+            'perawatan' => Item::whereIn('condition', ['butuh_perawatan', 'rusak_ringan'])->count(),
+        ];
+
         return $request->expectsJson()
             ? response()->json($items)
-            : inertia('items/index', ['items' => $items]);
+            : inertia('items/index', [
+                'items' => $items,
+                'filters' => [
+                    'search' => $search,
+                    'type' => $type ?? 'all',
+                    'condition' => $condition ?? 'all',
+                ],
+                'counts' => $counts,
+            ]);
     }
 
     /**
@@ -39,17 +74,22 @@ class ItemController extends Controller
      */
     public function store(Request $request): Response
     {
-        $item = Item::create($request->validate([
+        $data = $request->validate([
             'item_code' => ['required', 'string', 'max:255', 'unique:items,item_code'],
             'item_name' => ['required', 'string', 'max:255'],
             'item_type' => ['required', Rule::in(['alat', 'bahan'])],
             'item_stock' => ['required', 'integer', 'min:0'],
             'item_unit' => ['required', 'string', 'max:255'],
-        ]));
+            'description' => ['nullable', 'string'],
+            'condition' => ['nullable', Rule::in(['baik', 'rusak_ringan', 'butuh_perawatan'])],
+            'last_maintenance_date' => ['nullable', 'date'],
+        ]);
+
+        $item = Item::create($data);
 
         return $request->expectsJson()
             ? response()->json($item, 201)
-            : to_route('items.index');
+            : redirect()->route('items.index')->with('success', 'Peralatan berhasil ditambahkan.');
     }
 
     /**
@@ -57,6 +97,8 @@ class ItemController extends Controller
      */
     public function show(Request $request, Item $item)
     {
+        $item->load(['transactionDetails.transaction.user']);
+
         return $request->expectsJson()
             ? response()->json($item)
             : inertia('items/show', ['item' => $item]);
@@ -77,17 +119,22 @@ class ItemController extends Controller
      */
     public function update(Request $request, Item $item): Response
     {
-        $item->update($request->validate([
+        $data = $request->validate([
             'item_code' => ['required', 'string', 'max:255', Rule::unique('items', 'item_code')->ignore($item)],
             'item_name' => ['required', 'string', 'max:255'],
             'item_type' => ['required', Rule::in(['alat', 'bahan'])],
             'item_stock' => ['required', 'integer', 'min:0'],
             'item_unit' => ['required', 'string', 'max:255'],
-        ]));
+            'description' => ['nullable', 'string'],
+            'condition' => ['nullable', Rule::in(['baik', 'rusak_ringan', 'butuh_perawatan'])],
+            'last_maintenance_date' => ['nullable', 'date'],
+        ]);
+
+        $item->update($data);
 
         return $request->expectsJson()
             ? response()->json($item->fresh())
-            : to_route('items.index');
+            : redirect()->route('items.index')->with('success', 'Data peralatan berhasil diperbarui.');
     }
 
     /**
@@ -98,7 +145,7 @@ class ItemController extends Controller
         $item->delete();
 
         return $request->expectsJson()
-            ? response()->json(status: 204)
-            : to_route('items.index');
+            ? response()->noContent()
+            : redirect()->route('items.index')->with('success', 'Peralatan berhasil dihapus.');
     }
 }
