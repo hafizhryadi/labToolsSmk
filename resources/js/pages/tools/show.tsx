@@ -1,4 +1,4 @@
-import { Head, Link } from '@inertiajs/react';
+import { Head, Link, usePage } from '@inertiajs/react';
 import {
     ArrowLeft,
     Check,
@@ -7,6 +7,8 @@ import {
     Sparkles,
     TrendingUp,
 } from 'lucide-react';
+import ItemImagePlaceholder from '@/components/item-image-placeholder';
+import BorrowingSuspensionNotice from '@/components/borrowing-suspension-notice';
 import ToolAvailabilityBadge from '@/components/tool-availability-badge';
 import ToolCard, { type Tool } from '@/components/tool-card';
 import { Badge } from '@/components/ui/badge';
@@ -20,6 +22,7 @@ import {
 } from '@/components/ui/card';
 import { Separator } from '@/components/ui/separator';
 import { useCart } from '@/context/cart-context';
+import type { BorrowingSuspension } from '@/types/auth';
 
 export default function ToolsShow({
     item,
@@ -29,6 +32,9 @@ export default function ToolsShow({
     recommendations: Tool[];
 }) {
     const { addItem, items } = useCart();
+    const { borrowingSuspension } = usePage<{
+        borrowingSuspension: BorrowingSuspension;
+    }>().props;
     const inCart = items.some((i) => i.tool.id === item.id);
 
     return (
@@ -41,6 +47,8 @@ export default function ToolsShow({
                         Kembali ke katalog tools
                     </Link>
                 </Button>
+
+                <BorrowingSuspensionNotice />
 
                 <Card>
                     <CardHeader>
@@ -81,11 +89,29 @@ export default function ToolsShow({
                         </div>
                     </CardHeader>
                     <CardContent className="space-y-6">
-                        {item.description && (
-                            <p className="text-sm leading-relaxed text-muted-foreground">
-                                {item.description}
-                            </p>
-                        )}
+                        <div className="flex flex-col gap-5 sm:flex-row sm:items-start">
+                            <ItemImagePlaceholder
+                                src={item.image_url}
+                                alt={item.item_name}
+                                itemType={item.item_type}
+                                variant="detail"
+                            />
+                            <div className="min-w-0 flex-1 space-y-2">
+                                <p className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">
+                                    Deskripsi &amp; Informasi Alat
+                                </p>
+                                {item.description ? (
+                                    <p className="text-sm leading-relaxed text-muted-foreground">
+                                        {item.description}
+                                    </p>
+                                ) : (
+                                    <p className="text-sm text-muted-foreground italic">
+                                        Peralatan praktikum laboratorium Teknik
+                                        Komputer &amp; Jaringan.
+                                    </p>
+                                )}
+                            </div>
+                        </div>
                         <Separator />
                         <div className="grid gap-4 sm:grid-cols-3">
                             <div className="flex items-center gap-3">
@@ -122,7 +148,10 @@ export default function ToolsShow({
 
                         <div className="flex gap-3 pt-2">
                             <Button
-                                disabled={item.available_stock === 0}
+                                disabled={
+                                    item.available_stock === 0 ||
+                                    borrowingSuspension.active
+                                }
                                 className="gap-2"
                                 size="lg"
                                 variant={inCart ? 'secondary' : 'default'}

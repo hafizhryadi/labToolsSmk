@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Item;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
+use RuntimeException;
 use Symfony\Component\HttpFoundation\Response;
 
 class ItemController extends Controller
@@ -83,7 +84,20 @@ class ItemController extends Controller
             'description' => ['nullable', 'string'],
             'condition' => ['nullable', Rule::in(['baik', 'rusak_ringan', 'butuh_perawatan'])],
             'last_maintenance_date' => ['nullable', 'date'],
+            'image' => ['nullable', 'image', 'mimes:jpeg,jpg,png,webp', 'max:2048'],
         ]);
+
+        if ($request->hasFile('image')) {
+            $imagePath = $request->file('image')->store('items', 'public');
+
+            if ($imagePath === false) {
+                throw new RuntimeException('Gambar peralatan gagal disimpan.');
+            }
+
+            $data['image_path'] = $imagePath;
+        }
+
+        unset($data['image']);
 
         $item = Item::create($data);
 

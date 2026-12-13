@@ -1,7 +1,11 @@
 export type User = {
     id: number;
     name: string;
+    nomor_induk: string;
     role: 'admin' | 'siswa' | 'guru';
+    account_status: 'pending' | 'verified' | 'rejected';
+    verified_at: string | null;
+    rejection_reason?: string | null;
     email: string;
     avatar?: string;
     email_verified_at: string | null;
@@ -13,6 +17,11 @@ export type User = {
 
 export type Auth = {
     user: User;
+};
+
+export type BorrowingSuspension = {
+    active: boolean;
+    until: string | null;
 };
 
 export type Passkey = {

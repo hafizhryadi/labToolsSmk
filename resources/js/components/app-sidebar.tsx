@@ -5,6 +5,7 @@ import {
     History,
     LayoutGrid,
     Sparkles,
+    Users,
     Wrench,
 } from 'lucide-react';
 import AppLogo from '@/components/app-logo';
@@ -23,8 +24,14 @@ import { dashboard } from '@/routes';
 import type { NavItem } from '@/types';
 
 export function AppSidebar() {
-    const { auth } = usePage<{
+    const {
+        auth,
+        pendingVerificationsCount = 0,
+        pendingUsersCount = 0,
+    } = usePage<{
         auth: { user: { role: string; name: string } | null };
+        pendingVerificationsCount?: number;
+        pendingUsersCount?: number;
     }>().props;
 
     const isAdmin = auth.user?.role === 'admin';
@@ -39,6 +46,13 @@ export function AppSidebar() {
             title: 'Verifikasi & Transaksi',
             href: '/transactions',
             icon: ClipboardCheck,
+            badge: pendingVerificationsCount,
+        },
+        {
+            title: 'Daftar Pengguna',
+            href: '/users',
+            icon: Users,
+            badge: pendingUsersCount,
         },
         {
             title: 'Master Inventaris',

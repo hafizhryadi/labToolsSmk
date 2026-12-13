@@ -2,6 +2,7 @@ import { Head, router } from '@inertiajs/react';
 import { Search, ShoppingBag, SlidersHorizontal, Sparkles } from 'lucide-react';
 import { useState } from 'react';
 import ToolCard, { type Tool } from '@/components/tool-card';
+import BorrowingSuspensionNotice from '@/components/borrowing-suspension-notice';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -83,8 +84,10 @@ export default function ToolsIndex({ items, filters }: Props) {
                     )}
                 </div>
 
+                <BorrowingSuspensionNotice />
+
                 {/* Banner Panduan Singkat */}
-                <div className="flex flex-col items-start justify-between gap-3 rounded-xl border bg-gradient-to-r from-primary/5 via-primary/10 to-transparent p-4 md:flex-row md:items-center">
+                <div className="flex flex-col items-start justify-between gap-3 rounded-xl border bg-linear-to-r from-primary/5 via-primary/10 to-transparent p-4 md:flex-row md:items-center">
                     <div className="flex items-center gap-3">
                         <div className="rounded-lg bg-primary/20 p-2 text-primary">
                             <Sparkles className="size-5" />
@@ -137,7 +140,7 @@ export default function ToolsIndex({ items, filters }: Props) {
                         >
                             <SelectTrigger
                                 aria-label="Filter jenis tool"
-                                className="w-[140px]"
+                                className="w-35"
                             >
                                 <SelectValue placeholder="Jenis tool" />
                             </SelectTrigger>
@@ -162,7 +165,7 @@ export default function ToolsIndex({ items, filters }: Props) {
                         >
                             <SelectTrigger
                                 aria-label="Filter ketersediaan"
-                                className="w-[150px]"
+                                className="w-37.5"
                             >
                                 <SelectValue placeholder="Ketersediaan" />
                             </SelectTrigger>
@@ -186,7 +189,7 @@ export default function ToolsIndex({ items, filters }: Props) {
                         >
                             <SelectTrigger
                                 aria-label="Urutkan tool"
-                                className="w-[150px]"
+                                className="w-37.5"
                             >
                                 <SelectValue placeholder="Urutkan" />
                             </SelectTrigger>

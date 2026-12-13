@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Facades\Storage;
 
 class Item extends Model
 {
@@ -19,7 +20,10 @@ class Item extends Model
         'description',
         'condition',
         'last_maintenance_date',
+        'image_path',
     ];
+
+    protected $appends = ['image_url'];
 
     protected $casts = [
         'item_stock' => 'integer',
@@ -29,5 +33,12 @@ class Item extends Model
     public function transactionDetails(): HasMany
     {
         return $this->hasMany(TransactionDetail::class);
+    }
+
+    public function getImageUrlAttribute(): ?string
+    {
+        return $this->image_path
+            ? Storage::disk('public')->url($this->image_path)
+            : null;
     }
 }

@@ -10,6 +10,7 @@ import {
 } from 'lucide-react';
 import { useState } from 'react';
 import { DeleteButton, Pagination } from '@/components/crud-page';
+import ItemImagePlaceholder from '@/components/item-image-placeholder';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
@@ -40,6 +41,7 @@ type Item = {
     description?: string | null;
     condition?: 'baik' | 'rusak_ringan' | 'butuh_perawatan' | null;
     last_maintenance_date?: string | null;
+    image_url?: string | null;
 };
 
 type Props = {
@@ -284,7 +286,7 @@ export default function ItemsIndex({ items, filters, counts }: Props) {
                                     value={filters.condition || 'all'}
                                     onValueChange={handleFilterCondition}
                                 >
-                                    <SelectTrigger className="w-[180px] text-xs">
+                                    <SelectTrigger className="w-45 text-xs">
                                         <SelectValue placeholder="Kondisi Alat" />
                                     </SelectTrigger>
                                     <SelectContent>
@@ -314,25 +316,28 @@ export default function ItemsIndex({ items, filters, counts }: Props) {
                 {/* Tabel Master Inventaris */}
                 <Card className="w-full overflow-hidden shadow-xs">
                     <div className="w-full overflow-x-auto">
-                        <Table className="w-full min-w-[850px] text-sm">
+                        <Table className="w-full min-w-212.5 text-sm">
                             <TableHeader>
                                 <TableRow className="bg-muted/30">
-                                    <TableHead className="w-[160px] font-semibold">
+                                    <TableHead className="w-19 font-semibold">
+                                        Gambar
+                                    </TableHead>
+                                    <TableHead className="w-35 font-semibold">
                                         Kode Barang
                                     </TableHead>
-                                    <TableHead className="min-w-[240px] font-semibold">
+                                    <TableHead className="min-w-60 font-semibold">
                                         Nama Peralatan &amp; Deskripsi
                                     </TableHead>
-                                    <TableHead className="w-[140px] font-semibold">
+                                    <TableHead className="w-35 font-semibold">
                                         Jenis
                                     </TableHead>
-                                    <TableHead className="w-[140px] font-semibold">
+                                    <TableHead className="w-35 font-semibold">
                                         Stok Fisik
                                     </TableHead>
-                                    <TableHead className="w-[200px] font-semibold">
+                                    <TableHead className="w-50 font-semibold">
                                         Kondisi &amp; Pemeliharaan
                                     </TableHead>
-                                    <TableHead className="w-[180px] pr-4 text-right font-semibold">
+                                    <TableHead className="w-45 pr-4 text-right font-semibold">
                                         Aksi
                                     </TableHead>
                                 </TableRow>
@@ -341,6 +346,15 @@ export default function ItemsIndex({ items, filters, counts }: Props) {
                                 {items.data.length > 0 ? (
                                     items.data.map((item) => (
                                         <TableRow key={item.id}>
+                                            <TableCell className="py-3 align-top">
+                                                <ItemImagePlaceholder
+                                                    src={item.image_url}
+                                                    alt={item.item_name}
+                                                    itemType={item.item_type}
+                                                    variant="thumbnail"
+                                                />
+                                            </TableCell>
+
                                             <TableCell className="py-3 align-top whitespace-normal">
                                                 <span className="font-mono text-xs font-semibold text-primary">
                                                     {item.item_code}
@@ -451,7 +465,7 @@ export default function ItemsIndex({ items, filters, counts }: Props) {
                                 ) : (
                                     <TableRow>
                                         <TableCell
-                                            colSpan={6}
+                                            colSpan={7}
                                             className="py-12 text-center text-muted-foreground"
                                         >
                                             <div className="flex flex-col items-center justify-center space-y-2">

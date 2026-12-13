@@ -9,6 +9,7 @@ use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 use Symfony\Component\HttpFoundation\Response;
 
 class TransactionController extends Controller
@@ -91,7 +92,33 @@ class TransactionController extends Controller
             'admin_notes' => ['nullable', 'string', 'max:500'],
         ]);
 
-        $transaction = Transaction::create($data);
+        $transaction = DB::transaction(function () use ($data) {
+            if (in_array($data['status'], ['menunggu_verifikasi', 'dipinjam', 'terlambat'], true)) {
+                $user = User::query()
+                    ->lockForUpdate()
+                    ->whereKey($data['user_id'])
+                    ->firstOrFail();
+
+                if ($user->isBorrowingSuspended()) {
+                    throw ValidationException::withMessages([
+                        'user_id' => $user->borrowingSuspensionMessage(),
+                    ]);
+                }
+            }
+
+            $transaction = Transaction::create($data);
+            $actualReturnDate = $data['actual_return_date'] ?? null;
+
+            if ($data['status'] === 'dikembalikan' && $actualReturnDate !== null) {
+                $this->suspendBorrowerForLateReturn(
+                    $transaction,
+                    Carbon::now(),
+                    $actualReturnDate,
+                );
+            }
+
+            return $transaction;
+        });
 
         return $request->expectsJson()
             ? response()->json($transaction->load('user'), 201)
@@ -138,7 +165,41 @@ class TransactionController extends Controller
             'admin_notes' => ['nullable', 'string', 'max:500'],
         ]);
 
-        $transaction->update($data);
+        DB::transaction(function () use ($data, $transaction) {
+            $isReturningLoan = $data['status'] === 'dikembalikan'
+                && in_array($transaction->status, ['dipinjam', 'terlambat'], true);
+
+            if (in_array($data['status'], ['menunggu_verifikasi', 'dipinjam', 'terlambat'], true)) {
+                $user = User::query()
+                    ->lockForUpdate()
+                    ->whereKey($data['user_id'])
+                    ->firstOrFail();
+                $isExistingRequestForUser = $transaction->user_id === $user->id
+                    && in_array($transaction->status, ['menunggu_verifikasi', 'dipinjam', 'terlambat'], true);
+
+                if ($user->isBorrowingSuspended() && ! $isExistingRequestForUser) {
+                    throw ValidationException::withMessages([
+                        'user_id' => $user->borrowingSuspensionMessage(),
+                    ]);
+                }
+            }
+
+            $returnedAt = Carbon::now();
+            $actualReturnDate = $data['actual_return_date'] ?? $returnedAt->toDateString();
+            if ($isReturningLoan) {
+                $data['actual_return_date'] = $actualReturnDate;
+            }
+
+            $transaction->update($data);
+
+            if ($isReturningLoan) {
+                $this->suspendBorrowerForLateReturn(
+                    $transaction,
+                    $returnedAt,
+                    $actualReturnDate,
+                );
+            }
+        });
 
         return $request->expectsJson()
             ? response()->json($transaction->fresh()->load('user'))
@@ -182,18 +243,25 @@ class TransactionController extends Controller
     /**
      * Konfirmasi pengembalian alat (Status: dipinjam -> dikembalikan).
      */
-    public function markAsReturned(Request $request, Transaction $transaction)
+    public function markAsReturned(Request $request, Transaction $transaction): Response
     {
         if (!in_array($transaction->status, ['dipinjam', 'terlambat'], true)) {
             return back()->with('error', 'Transaksi ini belum/tidak berstatus dipinjam.');
         }
 
-        DB::transaction(function () use ($request, $transaction) {
+        $returnedAt = Carbon::now();
+        DB::transaction(function () use ($request, $transaction, $returnedAt) {
             $transaction->update([
                 'status' => 'dikembalikan',
-                'actual_return_date' => Carbon::now()->toDateString(),
+                'actual_return_date' => $returnedAt->toDateString(),
                 'admin_notes' => $request->input('admin_notes', 'Peralatan telah dikembalikan.'),
             ]);
+
+            $this->suspendBorrowerForLateReturn(
+                $transaction,
+                $returnedAt,
+                $returnedAt->toDateString(),
+            );
 
             // Jika ada info kondisi pengembalian per item detail
             if ($request->has('details') && is_array($request->input('details'))) {
@@ -211,6 +279,38 @@ class TransactionController extends Controller
         });
 
         return back()->with('success', 'Peralatan berhasil dikonfirmasi pengembaliannya.');
+    }
+
+    private function suspendBorrowerForLateReturn(
+        Transaction $transaction,
+        Carbon $recordedAt,
+        string $actualReturnDate,
+    ): void {
+        if (
+            $transaction->return_date === null
+            || ! Carbon::parse($actualReturnDate)->greaterThan(Carbon::parse($transaction->return_date))
+        ) {
+            return;
+        }
+
+        $user = User::query()
+            ->lockForUpdate()
+            ->whereKey($transaction->user_id)
+            ->firstOrFail();
+
+        if (! in_array($user->role, ['siswa', 'guru'], true)) {
+            return;
+        }
+
+        $suspendedUntil = $recordedAt->copy()->addHours(72);
+
+        if ($user->borrowing_suspended_until?->greaterThan($suspendedUntil)) {
+            $suspendedUntil = $user->borrowing_suspended_until;
+        }
+
+        $user->forceFill([
+            'borrowing_suspended_until' => $suspendedUntil,
+        ])->save();
     }
 
     /**

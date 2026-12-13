@@ -5,9 +5,11 @@ namespace App\Http\Controllers;
 use App\Models\Item;
 use App\Models\Transaction;
 use App\Models\TransactionDetail;
+use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 use Inertia\Response;
 
 class LoanController extends Controller
@@ -50,6 +52,16 @@ class LoanController extends Controller
         ]);
 
         return DB::transaction(function () use ($validated, $request) {
+            $user = User::query()
+                ->lockForUpdate()
+                ->findOrFail($request->user()->id);
+
+            if ($user->isBorrowingSuspended()) {
+                throw ValidationException::withMessages([
+                    'borrowing' => $user->borrowingSuspensionMessage(),
+                ]);
+            }
+
             // Validasi ketersediaan stok
             foreach ($validated['items'] as $line) {
                 $item = Item::findOrFail($line['item_id']);
@@ -70,7 +82,7 @@ class LoanController extends Controller
 
             // Buat transaksi dengan status menunggu_verifikasi
             $transaction = Transaction::create([
-                'user_id' => $request->user()->id,
+                'user_id' => $user->id,
                 'transaction_date' => $validated['transaction_date'],
                 'return_date' => $validated['return_date'],
                 'status' => 'menunggu_verifikasi',

@@ -4,13 +4,18 @@ namespace App\Providers;
 
 use App\Actions\Fortify\CreateNewUser;
 use App\Actions\Fortify\ResetUserPassword;
+use App\Models\User;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rules\Password;
+use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
+use Laravel\Fortify\Contracts\RegisterResponse;
 use Laravel\Fortify\Features;
 use Laravel\Fortify\Fortify;
 
@@ -41,6 +46,56 @@ class FortifyServiceProvider extends ServiceProvider
     {
         Fortify::resetUserPasswordsUsing(ResetUserPassword::class);
         Fortify::createUsersUsing(CreateNewUser::class);
+
+        Fortify::authenticateUsing(function (Request $request) {
+            $user = User::where(Fortify::username(), Str::lower((string) $request->input(Fortify::username())))->first();
+
+            if (! $user || ! Hash::check((string) $request->input('password'), $user->password)) {
+                return null;
+            }
+
+            if ($user->account_status === 'pending') {
+                throw ValidationException::withMessages([
+                    Fortify::username() => 'Akun Anda masih menunggu verifikasi oleh Admin Laboratorium.',
+                ]);
+            }
+
+            if ($user->account_status === 'rejected') {
+                $reason = $user->rejection_reason ? " Alasan: {$user->rejection_reason}" : '';
+
+                throw ValidationException::withMessages([
+                    Fortify::username() => "Pendaftaran akun Anda ditolak oleh Admin Laboratorium.{$reason}",
+                ]);
+            }
+
+            return $user;
+        });
+
+        $this->app->singleton(RegisterResponse::class, function () {
+            return new class implements RegisterResponse
+            {
+                public function toResponse($request)
+                {
+                    $user = $request->user();
+
+                    if ($user && ! $user->isAccountVerified()) {
+                        Auth::guard('web')->logout();
+
+                        if ($request->hasSession()) {
+                            $request->session()->invalidate();
+                            $request->session()->regenerateToken();
+                        }
+
+                        return redirect()->route('login')->with(
+                            'status',
+                            'Registrasi berhasil! Akun Anda sedang menunggu verifikasi oleh Admin Laboratorium sebelum dapat digunakan untuk masuk.'
+                        );
+                    }
+
+                    return redirect()->intended(Fortify::redirects('register'));
+                }
+            };
+        });
     }
 
     /**

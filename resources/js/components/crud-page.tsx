@@ -42,6 +42,7 @@ export function FormField({
     defaultValue,
     required = true,
     placeholder,
+    accept,
 }: {
     name: string;
     label: string;
@@ -49,6 +50,7 @@ export function FormField({
     defaultValue?: string | number | null;
     required?: boolean;
     placeholder?: string;
+    accept?: string;
 }) {
     const { errors } = usePage<{ errors: Record<string, string> }>().props;
 
@@ -59,9 +61,12 @@ export function FormField({
                 id={name}
                 name={name}
                 type={type}
-                defaultValue={defaultValue ?? ''}
+                defaultValue={
+                    type === 'file' ? undefined : (defaultValue ?? '')
+                }
                 required={required}
                 placeholder={placeholder}
+                accept={accept}
             />
             <InputError message={errors[name]} />
         </div>

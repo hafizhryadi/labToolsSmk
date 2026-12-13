@@ -5,6 +5,8 @@ import {
     Clock,
     Sparkles,
     TrendingUp,
+    UserCheck,
+    Users,
     Wrench,
 } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
@@ -26,7 +28,17 @@ type Props = {
         returned_loans: number;
         items_maintenance: number;
         apriori_rules_count: number;
+        total_users: number;
+        pending_users: number;
     };
+    pendingUsers: Array<{
+        id: number;
+        name: string;
+        nomor_induk: string;
+        email: string;
+        role: 'siswa' | 'guru' | 'admin';
+        created_at: string;
+    }>;
     pendingTransactions: Array<{
         id: number;
         transaction_code: string;
@@ -74,6 +86,7 @@ export default function Dashboard({
     stats,
     pendingTransactions,
     activeTransactions: _activeTransactions,
+    pendingUsers,
     insights,
 }: Props) {
     const handleQuickApprove = (txId: number) => {
@@ -82,6 +95,10 @@ export default function Dashboard({
             {},
             { preserveScroll: true },
         );
+    };
+
+    const handleQuickVerifyUser = (userId: number) => {
+        router.post(`/users/${userId}/verify`, {}, { preserveScroll: true });
     };
 
     return (
@@ -98,7 +115,13 @@ export default function Dashboard({
                             praktikum, dan analisis prediktif Apriori.
                         </p>
                     </div>
-                    <div className="flex items-center gap-2">
+                    <div className="flex flex-wrap items-center gap-2">
+                        <Button asChild variant="outline" size="sm">
+                            <Link href="/users">
+                                <Users className="mr-1.5 size-4" />
+                                Daftar Pengguna ({stats.total_users})
+                            </Link>
+                        </Button>
                         <Button asChild variant="outline" size="sm">
                             <Link href="/apriori-rules">
                                 <Sparkles className="mr-1.5 size-4 text-primary" />
@@ -111,6 +134,49 @@ export default function Dashboard({
                         </Button>
                     </div>
                 </div>
+
+                {/* Banner Peringatan Verifikasi Akun Pengguna Baru jika ada */}
+                {stats.pending_users > 0 && (
+                    <div className="flex flex-col gap-3 rounded-xl border border-blue-300 bg-blue-50 p-4 sm:flex-row sm:items-center sm:justify-between dark:border-blue-900/60 dark:bg-blue-950/20">
+                        <div className="flex items-center gap-3">
+                            <UserCheck className="size-6 shrink-0 text-blue-600 dark:text-blue-400" />
+                            <div>
+                                <p className="font-semibold text-blue-900 dark:text-blue-200">
+                                    {stats.pending_users} Akun Baru Menunggu
+                                    Verifikasi Admin
+                                </p>
+                                <p className="text-xs text-blue-700 dark:text-blue-400">
+                                    Pengguna baru telah mendaftar melalui form
+                                    registrasi dan membutuhkan persetujuan Anda
+                                    sebelum dapat login.
+                                </p>
+                            </div>
+                        </div>
+                        <div className="flex flex-wrap items-center gap-2">
+                            {pendingUsers.slice(0, 2).map((u) => (
+                                <Button
+                                    key={u.id}
+                                    size="sm"
+                                    variant="outline"
+                                    className="border-blue-300 bg-white text-xs text-blue-700 hover:bg-blue-100 dark:border-blue-800 dark:bg-blue-950 dark:text-blue-300"
+                                    onClick={() => handleQuickVerifyUser(u.id)}
+                                >
+                                    <CheckCircle className="mr-1 size-3.5" />
+                                    Verifikasi {u.name}
+                                </Button>
+                            ))}
+                            <Button
+                                asChild
+                                size="sm"
+                                className="bg-blue-600 text-white hover:bg-blue-700"
+                            >
+                                <Link href="/users?status=pending">
+                                    Kelola Pengguna
+                                </Link>
+                            </Button>
+                        </div>
+                    </div>
+                )}
 
                 {/* Banner Peringatan Verifikasi Tertunda jika ada */}
                 {stats.pending_verifications > 0 && (

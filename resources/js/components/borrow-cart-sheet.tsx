@@ -1,4 +1,4 @@
-import { router } from '@inertiajs/react';
+import { router, usePage } from '@inertiajs/react';
 import {
     Calendar,
     Minus,
@@ -10,6 +10,7 @@ import {
 } from 'lucide-react';
 import React, { useEffect, useState } from 'react';
 import { type Tool } from '@/components/tool-card';
+import BorrowingSuspensionNotice from '@/components/borrowing-suspension-notice';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -24,6 +25,7 @@ import {
 } from '@/components/ui/sheet';
 import { useCart } from '@/context/cart-context';
 import { cn } from '@/lib/utils';
+import type { BorrowingSuspension } from '@/types/auth';
 
 const QUICK_PURPOSES = [
     'Praktik Pengkabelan LAN & Crimping',
@@ -43,6 +45,9 @@ export default function BorrowCartSheet() {
         clearCart,
         addItem,
     } = useCart();
+    const { borrowingSuspension } = usePage<{
+        borrowingSuspension: BorrowingSuspension;
+    }>().props;
     const [recommendations, setRecommendations] = useState<Tool[]>([]);
 
     const todayStr = new Date().toISOString().split('T')[0];
@@ -93,13 +98,22 @@ export default function BorrowCartSheet() {
         setErrorMessage('');
         setPurposeError('');
 
+        if (borrowingSuspension.active) {
+            setErrorMessage(
+                'Peminjaman sedang dibekukan karena pengembalian terlambat.',
+            );
+            return;
+        }
+
         if (items.length === 0) {
             setErrorMessage('Keranjang peminjaman masih kosong.');
             return;
         }
 
         if (!purpose.trim()) {
-            setPurposeError('Silakan ketik atau pilih keperluan praktikum di bawah.');
+            setPurposeError(
+                'Silakan ketik atau pilih keperluan praktikum di bawah.',
+            );
             return;
         }
 
@@ -155,6 +169,7 @@ export default function BorrowCartSheet() {
 
                 {items.length === 0 ? (
                     <div className="flex flex-1 flex-col items-center justify-center space-y-3 px-6 py-16 text-center text-muted-foreground">
+                        <BorrowingSuspensionNotice />
                         <div className="rounded-full bg-muted p-4">
                             <Package className="size-10 stroke-[1.5]" />
                         </div>
@@ -169,7 +184,8 @@ export default function BorrowCartSheet() {
                 ) : (
                     <div className="flex flex-1 flex-col overflow-hidden">
                         {/* Scrollable Body dengan padding px-6 yang nyaman */}
-                        <div className="flex-1 space-y-5 overflow-y-auto overflow-x-hidden px-5 py-5 sm:px-6">
+                        <div className="flex-1 space-y-5 overflow-x-hidden overflow-y-auto px-5 py-5 sm:px-6">
+                            <BorrowingSuspensionNotice />
                             {errorMessage && (
                                 <div className="rounded-lg border border-destructive/20 bg-destructive/10 p-3 text-xs text-destructive">
                                     {errorMessage}
@@ -268,7 +284,7 @@ export default function BorrowCartSheet() {
                                         <Sparkles className="size-3.5" />
                                         <span>
                                             Rekomendasi Cerdas (Sering Dipinjam
-                                             Bersama):
+                                            Bersama):
                                         </span>
                                     </div>
                                     <div className="grid gap-2">
@@ -298,7 +314,8 @@ export default function BorrowCartSheet() {
                                                         className="h-7 border-primary/40 text-xs font-semibold text-primary hover:bg-primary/10"
                                                         disabled={
                                                             rec.available_stock <=
-                                                            0
+                                                                0 ||
+                                                            borrowingSuspension.active
                                                         }
                                                         onClick={() =>
                                                             addItem(rec, 1)
@@ -374,7 +391,9 @@ export default function BorrowCartSheet() {
                                             className="text-xs font-medium text-foreground"
                                         >
                                             Keperluan Praktikum / Mata Pelajaran{' '}
-                                            <span className="text-destructive">*</span>
+                                            <span className="text-destructive">
+                                                *
+                                            </span>
                                         </Label>
                                         {purposeError && (
                                             <span className="text-[11px] font-medium text-destructive">
@@ -388,11 +407,13 @@ export default function BorrowCartSheet() {
                                         value={purpose}
                                         onChange={(e) => {
                                             setPurpose(e.target.value);
-                                            if (purposeError) setPurposeError('');
+                                            if (purposeError)
+                                                setPurposeError('');
                                         }}
                                         className={cn(
-                                            "h-9 text-xs",
-                                            purposeError && "border-destructive focus-visible:ring-destructive"
+                                            'h-9 text-xs',
+                                            purposeError &&
+                                                'border-destructive focus-visible:ring-destructive',
                                         )}
                                     />
                                     {purposeError && (
@@ -416,7 +437,7 @@ export default function BorrowCartSheet() {
                                                         setPurposeError('');
                                                     }}
                                                     className={cn(
-                                                        'rounded-md border px-2 py-1 text-[11px] transition-colors text-left',
+                                                        'rounded-md border px-2 py-1 text-left text-[11px] transition-colors',
                                                         purpose === item
                                                             ? 'border-primary bg-primary/10 font-semibold text-primary'
                                                             : 'border-border bg-muted/40 text-muted-foreground hover:bg-muted hover:text-foreground',
@@ -451,7 +472,11 @@ export default function BorrowCartSheet() {
                             <Button
                                 form="borrow-form"
                                 type="submit"
-                                disabled={isSubmitting || items.length === 0}
+                                disabled={
+                                    isSubmitting ||
+                                    items.length === 0 ||
+                                    borrowingSuspension.active
+                                }
                                 className="w-full gap-2 font-semibold shadow-xs"
                             >
                                 <Calendar className="size-4" />

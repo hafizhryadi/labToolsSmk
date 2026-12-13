@@ -7,6 +7,7 @@ import {
     History,
     Wrench,
 } from 'lucide-react';
+import ItemImagePlaceholder from '@/components/item-image-placeholder';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
@@ -56,6 +57,7 @@ type Item = {
     description?: string | null;
     condition?: 'baik' | 'rusak_ringan' | 'butuh_perawatan' | null;
     last_maintenance_date?: string | null;
+    image_url?: string | null;
     transaction_details?: TransactionDetailItem[];
 };
 
@@ -162,11 +164,29 @@ export default function ItemShow({ item }: { item: Item }) {
                         </div>
                     </CardHeader>
                     <CardContent className="space-y-6">
-                        {item.description && (
-                            <p className="text-sm leading-relaxed text-muted-foreground">
-                                {item.description}
-                            </p>
-                        )}
+                        <div className="flex flex-col gap-5 sm:flex-row sm:items-start">
+                            <ItemImagePlaceholder
+                                src={item.image_url}
+                                alt={item.item_name}
+                                itemType={item.item_type}
+                                variant="detail"
+                            />
+                            <div className="min-w-0 flex-1 space-y-2">
+                                <p className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">
+                                    Deskripsi Peralatan
+                                </p>
+                                {item.description ? (
+                                    <p className="text-sm leading-relaxed text-muted-foreground">
+                                        {item.description}
+                                    </p>
+                                ) : (
+                                    <p className="text-sm text-muted-foreground italic">
+                                        Belum ada deskripsi tambahan untuk
+                                        peralatan ini.
+                                    </p>
+                                )}
+                            </div>
+                        </div>
 
                         <Separator />
 
@@ -230,22 +250,22 @@ export default function ItemShow({ item }: { item: Item }) {
                         </CardDescription>
                     </CardHeader>
                     <div className="w-full overflow-x-auto">
-                        <Table className="min-w-[650px] text-sm">
+                        <Table className="min-w-162.5 text-sm">
                             <TableHeader>
                                 <TableRow className="bg-muted/30">
-                                    <TableHead className="w-[160px]">
+                                    <TableHead className="w-40">
                                         Kode Transaksi
                                     </TableHead>
-                                    <TableHead className="w-[180px]">
+                                    <TableHead className="w-45">
                                         Peminjam
                                     </TableHead>
-                                    <TableHead className="w-[140px]">
+                                    <TableHead className="w-35">
                                         Tgl Pinjam
                                     </TableHead>
-                                    <TableHead className="w-[100px]">
+                                    <TableHead className="w-25">
                                         Jumlah
                                     </TableHead>
-                                    <TableHead className="w-[120px]">
+                                    <TableHead className="w-30">
                                         Status
                                     </TableHead>
                                 </TableRow>

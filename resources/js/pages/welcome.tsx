@@ -14,6 +14,8 @@ import {
 } from 'lucide-react';
 import React, { useMemo, useState } from 'react';
 import BorrowCartSheet from '@/components/borrow-cart-sheet';
+import BorrowingSuspensionNotice from '@/components/borrowing-suspension-notice';
+import ItemImagePlaceholder from '@/components/item-image-placeholder';
 import type { Tool } from '@/components/tool-card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -35,7 +37,8 @@ import {
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { CartProvider, useCart } from '@/context/cart-context';
-import { login } from '@/routes';
+import { login, register } from '@/routes';
+import type { BorrowingSuspension } from '@/types/auth';
 
 type Props = {
     tools: Tool[];
@@ -47,8 +50,9 @@ type Props = {
 };
 
 function WelcomeContent({ tools, stats }: Props) {
-    const { auth } = usePage<{
+    const { auth, borrowingSuspension } = usePage<{
         auth: { user: { role: string; name: string } | null };
+        borrowingSuspension: BorrowingSuspension;
     }>().props;
     const isAdmin = auth.user?.role === 'admin';
     const isLoggedIn = !!auth.user;
@@ -90,6 +94,10 @@ function WelcomeContent({ tools, stats }: Props) {
     }, [tools, searchQuery, selectedCategory, onlyAvailable]);
 
     const handleBorrowClick = (tool: Tool) => {
+        if (borrowingSuspension.active) {
+            return;
+        }
+
         if (!isLoggedIn) {
             setLoginPromptOpen(true);
             return;
@@ -109,7 +117,7 @@ function WelcomeContent({ tools, stats }: Props) {
             <Head title="Peminjaman Alat Laboratorium TKJ" />
 
             {/* Header / Navbar */}
-            <header className="sticky top-0 z-40 border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/80">
+            <header className="sticky top-0 z-40 border-b bg-background/95 backdrop-blur supports-backdrop-filter:bg-background/80">
                 <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3.5 sm:px-6">
                     <div className="flex items-center gap-3">
                         <div className="rounded-lg bg-primary p-2 text-primary-foreground">
@@ -148,6 +156,17 @@ function WelcomeContent({ tools, stats }: Props) {
                             </Button>
                         )}
 
+                        {!isLoggedIn && (
+                            <Button
+                                asChild
+                                variant="outline"
+                                size="sm"
+                                className="hidden sm:inline-flex"
+                            >
+                                <Link href={register()}>Daftar Akun</Link>
+                            </Button>
+                        )}
+
                         <Button
                             asChild
                             variant={isLoggedIn ? 'secondary' : 'default'}
@@ -181,8 +200,10 @@ function WelcomeContent({ tools, stats }: Props) {
             </header>
 
             <main className="mx-auto w-full max-w-7xl flex-1 space-y-10 px-4 py-8 sm:px-6">
+                <BorrowingSuspensionNotice />
+
                 {/* Hero Section */}
-                <section className="relative overflow-hidden rounded-2xl border bg-gradient-to-b from-primary/10 via-background to-background p-6 shadow-xs sm:p-10">
+                <section className="relative overflow-hidden rounded-2xl border bg-linear-to-b from-primary/10 via-background to-background p-6 shadow-xs sm:p-10">
                     <div className="max-w-3xl space-y-4">
                         <div className="inline-flex items-center gap-2 rounded-full border bg-background px-3 py-1 text-xs font-semibold text-primary shadow-xs">
                             <Sparkles className="size-3.5" />
@@ -331,8 +352,15 @@ function WelcomeContent({ tools, stats }: Props) {
                                 return (
                                     <Card
                                         key={tool.id}
-                                        className="group flex flex-col transition-all duration-200 hover:border-primary/40 hover:shadow-md"
+                                        className="group flex flex-col overflow-hidden pt-0 transition-all duration-200 hover:border-primary/40 hover:shadow-md"
                                     >
+                                        <ItemImagePlaceholder
+                                            src={tool.image_url}
+                                            alt={tool.item_name}
+                                            itemType={tool.item_type}
+                                            itemCode={tool.item_code}
+                                            variant="card"
+                                        />
                                         <CardHeader className="pb-3">
                                             <div className="flex items-start justify-between gap-2">
                                                 <Badge
@@ -406,7 +434,10 @@ function WelcomeContent({ tools, stats }: Props) {
                                                 type="button"
                                                 size="sm"
                                                 className="flex-1 gap-1.5 text-xs font-semibold"
-                                                disabled={!isAvailable}
+                                                disabled={
+                                                    !isAvailable ||
+                                                    borrowingSuspension.active
+                                                }
                                                 variant={
                                                     inCart
                                                         ? 'secondary'
@@ -416,7 +447,9 @@ function WelcomeContent({ tools, stats }: Props) {
                                                     handleBorrowClick(tool)
                                                 }
                                             >
-                                                {inCart ? (
+                                                {borrowingSuspension.active ? (
+                                                    <>Peminjaman Dibekukan</>
+                                                ) : inCart ? (
                                                     <>
                                                         <Check className="size-3.5 text-emerald-600" />
                                                         Di Keranjang
@@ -586,6 +619,9 @@ function WelcomeContent({ tools, stats }: Props) {
                             onClick={() => setLoginPromptOpen(false)}
                         >
                             Nanti Saja
+                        </Button>
+                        <Button asChild variant="secondary">
+                            <Link href={register()}>Daftar Akun</Link>
                         </Button>
                         <Button asChild>
                             <Link href={login()}>Masuk Sekarang</Link>

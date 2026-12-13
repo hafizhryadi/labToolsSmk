@@ -7,13 +7,14 @@ use App\Http\Controllers\LoanController;
 use App\Http\Controllers\ToolController;
 use App\Http\Controllers\TransactionController;
 use App\Http\Controllers\TransactionDetailController;
+use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Route;
 
 // Public Landing Page
 Route::get('/', [ToolController::class, 'landing'])->name('home');
 
 // Authenticated (User & Admin)
-Route::middleware(['auth', 'verified'])->group(function () {
+Route::middleware(['auth', 'verified', 'account.verified'])->group(function () {
     // Ruangan User: Katalog Alat ala E-Commerce
     Route::get('tools', [ToolController::class, 'index'])->name('tools.index');
     Route::get('tools/{item}', [ToolController::class, 'show'])->name('tools.show');
@@ -34,7 +35,14 @@ Route::middleware(['auth', 'verified'])->group(function () {
 });
 
 // Ruangan Admin Lab
-Route::middleware(['auth', 'verified', 'admin'])->group(function () {
+Route::middleware(['auth', 'verified', 'account.verified', 'admin'])->group(function () {
+    // Daftar & Verifikasi Pengguna
+    Route::get('users', [UserController::class, 'index'])->name('users.index');
+    Route::post('users/{user}/verify', [UserController::class, 'verify'])->name('users.verify');
+    Route::post('users/{user}/reject', [UserController::class, 'reject'])->name('users.reject');
+    Route::patch('users/{user}/role', [UserController::class, 'updateRole'])->name('users.update-role');
+    Route::delete('users/{user}', [UserController::class, 'destroy'])->name('users.destroy');
+
     // Items / Alat & Bahan Praktikum
     Route::resource('items', ItemController::class);
 

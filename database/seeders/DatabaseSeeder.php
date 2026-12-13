@@ -24,6 +24,8 @@ class DatabaseSeeder extends Seeder
                 'name' => 'Laboran TKJ (Admin)',
                 'nomor_induk' => 'ADM001',
                 'role' => 'admin',
+                'account_status' => 'verified',
+                'verified_at' => now(),
                 'password' => Hash::make('password'),
                 'email_verified_at' => now(),
             ]
@@ -35,6 +37,9 @@ class DatabaseSeeder extends Seeder
                 'name' => 'Guru Pengampu TKJ',
                 'nomor_induk' => 'GUR001',
                 'role' => 'guru',
+                'account_status' => 'verified',
+                'verified_at' => now(),
+                'verified_by' => $admin->id,
                 'password' => Hash::make('password'),
                 'email_verified_at' => now(),
             ]
@@ -46,6 +51,9 @@ class DatabaseSeeder extends Seeder
                 'name' => 'Ahmad Siswa TKJ',
                 'nomor_induk' => 'NIS202601',
                 'role' => 'siswa',
+                'account_status' => 'verified',
+                'verified_at' => now(),
+                'verified_by' => $admin->id,
                 'password' => Hash::make('password'),
                 'email_verified_at' => now(),
             ]
@@ -57,6 +65,22 @@ class DatabaseSeeder extends Seeder
                 'name' => 'Budi Siswa TKJ',
                 'nomor_induk' => 'NIS202602',
                 'role' => 'siswa',
+                'account_status' => 'verified',
+                'verified_at' => now(),
+                'verified_by' => $admin->id,
+                'password' => Hash::make('password'),
+                'email_verified_at' => now(),
+            ]
+        );
+
+        User::firstOrCreate(
+            ['email' => 'siti@email.com'],
+            [
+                'name' => 'Siti Aisyah (Pendaftar Baru)',
+                'nomor_induk' => 'NIS202603',
+                'role' => 'siswa',
+                'account_status' => 'pending',
+                'verified_at' => null,
                 'password' => Hash::make('password'),
                 'email_verified_at' => now(),
             ]
