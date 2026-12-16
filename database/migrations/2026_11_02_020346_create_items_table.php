@@ -15,6 +15,7 @@ return new class extends Migration
             $table->id();
             $table->string('item_code')->unique();
             $table->string('item_name');
+            $table->string('image_path')->nullable();
             $table->enum('item_type', ['alat', 'bahan'])->default('alat');
             $table->unsignedInteger('item_stock');
             $table->string('item_unit');
