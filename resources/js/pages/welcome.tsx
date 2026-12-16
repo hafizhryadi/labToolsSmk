@@ -125,7 +125,7 @@ function WelcomeContent({ tools, stats }: Props) {
                         </div>
                         <div>
                             <span className="text-base font-bold tracking-tight sm:text-lg">
-                                LabTools TKJ
+                                LabToolsTJKT
                             </span>
                             <span className="ml-2 hidden border-l pl-2 text-xs text-muted-foreground sm:inline-block">
                                 SMK Jurusan Teknik Komputer &amp; Jaringan

@@ -19,7 +19,7 @@ type Props = {
 export default function Login({ status, canResetPassword }: Props) {
     return (
         <>
-            <Head title="Masuk - LabTools TKJ" />
+            <Head title="Masuk - LabToolsTJKT" />
 
             {status && (
                 <div className="mb-4 rounded-lg border border-emerald-200 bg-emerald-50 p-3 text-center text-xs leading-relaxed font-medium text-emerald-700 dark:border-emerald-900/60 dark:bg-emerald-950/30 dark:text-emerald-300">
@@ -111,5 +111,5 @@ export default function Login({ status, canResetPassword }: Props) {
 Login.layout = {
     title: 'Masuk ke Akun Anda',
     description:
-        'Masukkan email dan password Anda untuk mengakses portal LabTools TKJ',
+        'Masukkan email dan password Anda untuk mengakses portal LabToolsTJKT',
 };

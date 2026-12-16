@@ -24,7 +24,7 @@ type Props = {
 export default function Register({ passwordRules }: Props) {
     return (
         <>
-            <Head title="Daftar Akun - LabTools TKJ" />
+            <Head title="Daftar Akun - LabToolsTJKT" />
 
             <div className="mb-4 flex items-start gap-2.5 rounded-lg border border-amber-200 bg-amber-50 p-3 text-xs leading-relaxed text-amber-800 dark:border-amber-900/60 dark:bg-amber-950/30 dark:text-amber-300">
                 <ShieldAlert className="mt-0.5 size-4 shrink-0 text-amber-600 dark:text-amber-400" />
@@ -168,5 +168,5 @@ export default function Register({ passwordRules }: Props) {
 Register.layout = {
     title: 'Daftar Akun Baru',
     description:
-        'Lengkapi data diri Anda untuk mengajukan pembuatan akun LabTools TKJ',
+        'Lengkapi data diri Anda untuk mengajukan pembuatan akun LabToolsTJKT',
 };
