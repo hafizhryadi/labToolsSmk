@@ -16,8 +16,8 @@ class ToolController extends Controller
         (items.item_stock - (
             select coalesce(sum(transaction_details.quantity), 0)
             from transaction_details
-            inner join transactions on transactions.id = transaction_details.transaction_id
-            where transaction_details.item_id = items.id
+            inner join transactions on transactions.transaction_code = transaction_details.transaction_id
+            where transaction_details.item_id = items.item_code
               and transactions.status in ('dipinjam', 'terlambat')
               and transactions.deleted_at is null
         )) as available_stock
@@ -94,7 +94,7 @@ class ToolController extends Controller
             ->firstOrFail();
 
         // Rekomendasi berdasarkan pola peminjaman Apriori
-        $recommendedItems = $this->aprioriService->getRecommendations([$item->id], 4);
+        $recommendedItems = $this->aprioriService->getRecommendations([$item->getKey()], 4);
         $recommendedPresented = $recommendedItems->map(function (Item $rec) {
             $recWithStock = $this->availableItems()->whereKey($rec->getKey())->first();
             return $recWithStock ? $this->present($recWithStock) : $this->present($rec);
@@ -111,8 +111,11 @@ class ToolController extends Controller
      */
     public function getRecommendationsApi(Request $request)
     {
-        $itemIds = array_map('intval', (array) $request->input('item_ids', []));
-        $recommended = $this->aprioriService->getRecommendations($itemIds, 4);
+        $validated = $request->validate([
+            'item_ids' => ['required', 'array'],
+            'item_ids.*' => ['required', 'string', 'exists:items,item_code'],
+        ]);
+        $recommended = $this->aprioriService->getRecommendations($validated['item_ids'], 4);
 
         $result = $recommended->map(function (Item $rec) {
             $recWithStock = $this->availableItems()->whereKey($rec->getKey())->first();
@@ -130,8 +133,8 @@ class ToolController extends Controller
     private function availableItems(): Builder
     {
         $borrowedStock = DB::table('transaction_details')
-            ->join('transactions', 'transactions.id', '=', 'transaction_details.transaction_id')
-            ->whereColumn('transaction_details.item_id', 'items.id')
+            ->join('transactions', 'transactions.transaction_code', '=', 'transaction_details.transaction_id')
+            ->whereColumn('transaction_details.item_id', 'items.item_code')
             ->whereIn('transactions.status', ['dipinjam', 'terlambat'])
             ->whereNull('transactions.deleted_at')
             ->selectRaw('coalesce(sum(transaction_details.quantity), 0)');
@@ -152,7 +155,7 @@ class ToolController extends Controller
         $availableStock = max(0, (int) $item->getAttribute('available_stock'));
 
         return [
-            'id' => $item->id,
+            'id' => $item->getKey(),
             'item_code' => $item->item_code,
             'item_name' => $item->item_name,
             'item_type' => $item->item_type,

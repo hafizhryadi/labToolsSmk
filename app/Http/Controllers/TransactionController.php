@@ -268,7 +268,7 @@ class TransactionController extends Controller
                 foreach ($request->input('details') as $detailData) {
                     if (isset($detailData['id'])) {
                         TransactionDetail::where('id', $detailData['id'])
-                            ->where('transaction_id', $transaction->id)
+                            ->where('transaction_id', $transaction->getKey())
                             ->update([
                                 'condition_on_return' => $detailData['condition_on_return'] ?? 'baik',
                                 'note' => $detailData['note'] ?? null,

@@ -32,7 +32,7 @@ import {
 } from '@/components/ui/table';
 
 type Item = {
-    id: number;
+    id: string;
     item_code: string;
     item_name: string;
     item_type: 'alat' | 'bahan';

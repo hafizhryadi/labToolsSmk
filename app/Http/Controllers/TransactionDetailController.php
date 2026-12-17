@@ -46,8 +46,8 @@ class TransactionDetailController extends Controller
     public function store(Request $request): Response
     {
         $detail = TransactionDetail::create($request->validate([
-            'transaction_id' => ['required', 'integer', Rule::exists('transactions', 'id')],
-            'item_id' => ['required', 'integer', Rule::exists('items', 'id')->whereNull('deleted_at')],
+            'transaction_id' => ['required', 'string', Rule::exists('transactions', 'transaction_code')],
+            'item_id' => ['required', 'string', Rule::exists('items', 'item_code')->whereNull('deleted_at')],
             'quantity' => ['required', 'integer', 'min:1'],
             'note' => ['nullable', 'string'],
         ]));
@@ -88,8 +88,8 @@ class TransactionDetailController extends Controller
     public function update(Request $request, TransactionDetail $transactionDetail): Response
     {
         $transactionDetail->update($request->validate([
-            'transaction_id' => ['required', 'integer', Rule::exists('transactions', 'id')],
-            'item_id' => ['required', 'integer', Rule::exists('items', 'id')->whereNull('deleted_at')],
+            'transaction_id' => ['required', 'string', Rule::exists('transactions', 'transaction_code')],
+            'item_id' => ['required', 'string', Rule::exists('items', 'item_code')->whereNull('deleted_at')],
             'quantity' => ['required', 'integer', 'min:1'],
             'note' => ['nullable', 'string'],
         ]));

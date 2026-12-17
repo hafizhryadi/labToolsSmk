@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Services\CodeSequenceService;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -10,6 +11,14 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 class Transaction extends Model
 {
     use SoftDeletes;
+
+    protected $primaryKey = 'transaction_code';
+
+    public $incrementing = false;
+
+    protected $keyType = 'string';
+
+    protected $appends = ['id'];
 
     protected $fillable = [
         'transaction_code',
@@ -34,10 +43,13 @@ class Transaction extends Model
     protected static function booted(): void
     {
         static::creating(function (Transaction $transaction) {
-            if (empty($transaction->transaction_code)) {
-                $transaction->transaction_code = 'TRX-' . date('Ymd') . '-' . strtoupper(substr(uniqid(), -5));
-            }
+            $transaction->transaction_code = app(CodeSequenceService::class)->next('transactions', 'TRC-TJKT');
         });
+    }
+
+    public function getIdAttribute(): string
+    {
+        return $this->getKey();
     }
 
     public function user(): BelongsTo
@@ -47,6 +59,6 @@ class Transaction extends Model
 
     public function details(): HasMany
     {
-        return $this->hasMany(TransactionDetail::class);
+        return $this->hasMany(TransactionDetail::class, 'transaction_id', 'transaction_code');
     }
 }

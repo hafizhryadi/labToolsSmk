@@ -40,7 +40,7 @@ type Props = {
         created_at: string;
     }>;
     pendingTransactions: Array<{
-        id: number;
+        id: string;
         transaction_code: string;
         transaction_date: string;
         purpose: string | null;
@@ -52,7 +52,7 @@ type Props = {
         }>;
     }>;
     activeTransactions: Array<{
-        id: number;
+        id: string;
         transaction_code: string;
         return_date: string | null;
         user?: { name: string };
@@ -64,7 +64,7 @@ type Props = {
     }>;
     insights: {
         high_wear_items: Array<{
-            id: number;
+            id: string;
             item_name: string;
             item_code: string;
             item_stock: number;
@@ -89,7 +89,7 @@ export default function Dashboard({
     pendingUsers,
     insights,
 }: Props) {
-    const handleQuickApprove = (txId: number) => {
+    const handleQuickApprove = (txId: string) => {
         router.post(
             `/transactions/${txId}/approve`,
             {},

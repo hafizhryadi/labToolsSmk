@@ -8,7 +8,7 @@ import {
 import { Button } from '@/components/ui/button';
 
 type Item = {
-    id: number;
+    id: string;
     item_code: string;
     item_name: string;
     item_type: string;
@@ -32,11 +32,12 @@ export default function ItemEdit({ item }: { item: Item }) {
                 }
             >
                 <ResourceForm action={`/items/${item.id}`} method="put">
-                    <FormField
-                        name="item_code"
-                        label="Kode Barang"
-                        defaultValue={item.item_code}
-                    />
+                    <div className="space-y-2">
+                        <p className="text-sm font-medium">Kode Barang</p>
+                        <p className="rounded-md border bg-muted px-3 py-2 text-sm text-muted-foreground">
+                            {item.item_code}
+                        </p>
+                    </div>
                     <FormField
                         name="item_name"
                         label="Nama Peralatan"

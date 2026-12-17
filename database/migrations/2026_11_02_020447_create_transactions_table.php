@@ -2,6 +2,7 @@
 
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration {
@@ -11,8 +12,7 @@ return new class extends Migration {
     public function up(): void
     {
         Schema::create('transactions', function (Blueprint $table) {
-            $table->id();
-            $table->string('transaction_code')->unique()->nullable();
+            $table->string('transaction_code')->primary();
             $table->foreignId('user_id')
                 ->constrained('users')
                 ->restrictOnDelete();
@@ -31,6 +31,16 @@ return new class extends Migration {
             $table->timestamps();
             $table->softDeletes();
         });
+
+        Schema::create('code_sequences', function (Blueprint $table) {
+            $table->string('sequence_name')->primary();
+            $table->unsignedBigInteger('last_number')->default(0);
+        });
+
+        DB::table('code_sequences')->insert([
+            ['sequence_name' => 'items', 'last_number' => 0],
+            ['sequence_name' => 'transactions', 'last_number' => 0],
+        ]);
     }
 
     /**
@@ -38,6 +48,7 @@ return new class extends Migration {
      */
     public function down(): void
     {
+        Schema::dropIfExists('code_sequences');
         Schema::dropIfExists('transactions');
     }
 };

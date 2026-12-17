@@ -12,8 +12,7 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('items', function (Blueprint $table) {
-            $table->id();
-            $table->string('item_code')->unique();
+            $table->string('item_code')->primary();
             $table->string('item_name');
             $table->string('image_path')->nullable();
             $table->enum('item_type', ['alat', 'bahan'])->default('alat');

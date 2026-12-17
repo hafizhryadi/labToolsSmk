@@ -38,7 +38,7 @@ type TransactionItem = {
     condition_on_borrow: string;
     condition_on_return: string | null;
     item: {
-        id: number;
+        id: string;
         item_code: string;
         item_name: string;
         item_unit: string;
@@ -46,7 +46,7 @@ type TransactionItem = {
 };
 
 type Transaction = {
-    id: number;
+    id: string;
     transaction_code: string;
     transaction_date: string;
     return_date: string | null;

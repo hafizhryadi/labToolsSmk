@@ -9,7 +9,7 @@ import { Button } from '@/components/ui/button';
 
 type User = { id: number; name: string };
 type Transaction = {
-    id: number;
+    id: string;
     user_id: number;
     transaction_date: string;
     return_date: string | null;

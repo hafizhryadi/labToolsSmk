@@ -6,7 +6,7 @@ type Detail = {
     id: number;
     quantity: number;
     note: string | null;
-    transaction?: { id: number };
+    transaction?: { id: string };
     item?: { item_name: string };
 };
 export default function DetailShow({ detail }: { detail: Detail }) {

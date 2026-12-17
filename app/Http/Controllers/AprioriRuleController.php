@@ -19,7 +19,7 @@ class AprioriRuleController extends Controller
      */
     public function index(Request $request)
     {
-        $itemsById = Item::withTrashed()->get()->keyBy('id');
+        $itemsById = Item::withTrashed()->get()->keyBy('item_code');
 
         $rulesQuery = AprioriRule::query()
             ->orderByDesc('confidence')

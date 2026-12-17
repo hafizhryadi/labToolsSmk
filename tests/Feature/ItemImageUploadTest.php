@@ -21,7 +21,6 @@ class ItemImageUploadTest extends TestCase
 
         $response = $this->actingAs(User::factory()->admin()->create())
             ->post(route('items.store'), [
-                'item_code' => 'ALT-TKJ-010',
                 'item_name' => 'Multimeter',
                 'item_type' => 'alat',
                 'item_stock' => 1,
@@ -32,8 +31,9 @@ class ItemImageUploadTest extends TestCase
 
         $response->assertRedirect(route('items.index'));
 
-        $item = Item::query()->where('item_code', 'ALT-TKJ-010')->firstOrFail();
+        $item = Item::query()->where('item_name', 'Multimeter')->firstOrFail();
 
+        $this->assertSame('ALT-TJKT-001', $item->item_code);
         $this->assertNotNull($item->image_path);
         Storage::disk($imageDisk)->assertExists($item->image_path);
         $this->assertSame(
@@ -49,7 +49,6 @@ class ItemImageUploadTest extends TestCase
         $response = $this->actingAs(User::factory()->admin()->create())
             ->from(route('items.create'))
             ->post(route('items.store'), [
-                'item_code' => 'ALT-TKJ-011',
                 'item_name' => 'Multimeter',
                 'item_type' => 'alat',
                 'item_stock' => 1,
@@ -60,7 +59,7 @@ class ItemImageUploadTest extends TestCase
 
         $response->assertRedirect(route('items.create'));
         $response->assertSessionHasErrors('image');
-        $this->assertDatabaseMissing('items', ['item_code' => 'ALT-TKJ-011']);
+        $this->assertDatabaseMissing('items', ['item_name' => 'Multimeter']);
     }
 
     public function test_tool_catalog_includes_the_item_image_url(): void
@@ -69,8 +68,7 @@ class ItemImageUploadTest extends TestCase
         Storage::fake($imageDisk);
         $imagePath = UploadedFile::fake()->image('router.png')->store('items', $imageDisk);
 
-        Item::create([
-            'item_code' => 'ALT-TKJ-012',
+        $item = Item::create([
             'item_name' => 'Router',
             'item_type' => 'alat',
             'item_stock' => 1,
@@ -82,6 +80,7 @@ class ItemImageUploadTest extends TestCase
             ->get(route('tools.index'))
             ->assertInertia(fn (Assert $page) => $page
                 ->component('tools/index')
+                ->where('items.data.0.id', $item->item_code)
                 ->where('items.data.0.image_url', Storage::disk($imageDisk)->url($imagePath)),
             );
     }

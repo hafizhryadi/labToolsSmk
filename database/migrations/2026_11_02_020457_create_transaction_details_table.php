@@ -12,11 +12,15 @@ return new class extends Migration {
     {
         Schema::create('transaction_details', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('transaction_id')
-                ->constrained('transactions')
+            $table->string('transaction_id');
+            $table->foreign('transaction_id')
+                ->references('transaction_code')
+                ->on('transactions')
                 ->cascadeOnDelete();
-            $table->foreignId('item_id')
-                ->constrained('items')
+            $table->string('item_id');
+            $table->foreign('item_id')
+                ->references('item_code')
+                ->on('items')
                 ->restrictOnDelete();
             $table->unsignedInteger('quantity')->default(1);
             $table->enum('condition_on_borrow', ['baik', 'rusak_ringan'])->default('baik');

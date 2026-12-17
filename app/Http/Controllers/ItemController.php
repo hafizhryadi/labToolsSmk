@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Item;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use RuntimeException;
 use Symfony\Component\HttpFoundation\Response;
@@ -76,7 +77,6 @@ class ItemController extends Controller
     public function store(Request $request): Response
     {
         $data = $request->validate([
-            'item_code' => ['required', 'string', 'max:255', 'unique:items,item_code'],
             'item_name' => ['required', 'string', 'max:255'],
             'item_type' => ['required', Rule::in(['alat', 'bahan'])],
             'item_stock' => ['required', 'integer', 'min:0'],
@@ -99,7 +99,7 @@ class ItemController extends Controller
 
         unset($data['image']);
 
-        $item = Item::create($data);
+        $item = DB::transaction(fn () => Item::create($data));
 
         return $request->expectsJson()
             ? response()->json($item, 201)
@@ -134,7 +134,6 @@ class ItemController extends Controller
     public function update(Request $request, Item $item): Response
     {
         $data = $request->validate([
-            'item_code' => ['required', 'string', 'max:255', Rule::unique('items', 'item_code')->ignore($item)],
             'item_name' => ['required', 'string', 'max:255'],
             'item_type' => ['required', Rule::in(['alat', 'bahan'])],
             'item_stock' => ['required', 'integer', 'min:0'],

@@ -31,8 +31,8 @@ import {
 
 type Rule = {
     id: number;
-    antecedent: number[];
-    consequent: number[];
+    antecedent: string[];
+    consequent: string[];
     antecedent_items?: string[];
     consequent_items?: string[];
     support: number | string;
@@ -47,7 +47,7 @@ type Props = {
     };
     insights: {
         high_wear_items: Array<{
-            id: number;
+            id: string;
             item_name: string;
             item_code: string;
             item_stock: number;

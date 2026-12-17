@@ -38,7 +38,7 @@ class AprioriService
         $dataset = [];
         foreach ($transactions as $tx) {
             $itemIds = $tx->details->pluck('item_id')->unique()->values()->all();
-            sort($itemIds, SORT_NUMERIC);
+            sort($itemIds, SORT_STRING);
             if (!empty($itemIds)) {
                 $dataset[] = $itemIds;
             }
@@ -120,8 +120,8 @@ class AprioriService
                     continue;
                 }
 
-                sort($antecedent, SORT_NUMERIC);
-                sort($consequent, SORT_NUMERIC);
+                sort($antecedent, SORT_STRING);
+                sort($consequent, SORT_STRING);
 
                 $antecedentKey = implode(',', $antecedent);
                 $antecedentSupport = $allSupport[$antecedentKey] ?? null;
@@ -167,7 +167,7 @@ class AprioriService
     /**
      * Dapatkan rekomendasi peralatan berdasarkan array item_id yang sedang dipilih/dilihat user.
      *
-     * @param int[] $itemIds
+     * @param string[] $itemIds
      * @param int $limit
      * @return Collection<int, Item>
      */
@@ -198,7 +198,7 @@ class AprioriService
         if (empty($recommendedIds)) {
             // Fallback: rekomendasikan item terpopuler selain yang sudah dipilih
             return Item::query()
-                ->whereNotIn('id', $itemIds)
+                ->whereNotIn('item_code', $itemIds)
                 ->orderBy('item_name')
                 ->limit($limit)
                 ->get();
@@ -208,7 +208,7 @@ class AprioriService
         $targetIds = array_slice(array_keys($recommendedIds), 0, $limit);
 
         return Item::query()
-            ->whereIn('id', $targetIds)
+            ->whereIn('item_code', $targetIds)
             ->get();
     }
 
@@ -228,7 +228,7 @@ class AprioriService
 
         $rules = AprioriRule::orderByDesc('confidence')->take(10)->get();
 
-        $itemsById = Item::all()->keyBy('id');
+        $itemsById = Item::all()->keyBy('item_code');
 
         $insights = [];
         foreach ($rules as $rule) {
@@ -260,7 +260,7 @@ class AprioriService
             for ($j = $i + 1; $j < $count; $j++) {
                 $merged = array_unique(array_merge($frequentPrev[$i], $frequentPrev[$j]));
                 if (count($merged) === $k) {
-                    sort($merged, SORT_NUMERIC);
+                    sort($merged, SORT_STRING);
                     $key = implode(',', $merged);
                     $candidates[$key] = $merged;
                 }

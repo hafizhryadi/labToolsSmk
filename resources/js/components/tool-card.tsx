@@ -17,7 +17,7 @@ import { useCart } from '@/context/cart-context';
 import type { BorrowingSuspension } from '@/types/auth';
 
 export type Tool = {
-    id: number;
+    id: string;
     item_code: string;
     item_name: string;
     item_type: string;

@@ -7,11 +7,11 @@ import {
 } from '@/components/crud-page';
 import { Button } from '@/components/ui/button';
 
-type Option = { id: number; item_name?: string; transaction_date?: string };
+type Option = { id: string; item_name?: string; transaction_date?: string };
 type Detail = {
     id: number;
-    transaction_id: number;
-    item_id: number;
+    transaction_id: string;
+    item_id: string;
     quantity: number;
     note: string | null;
 };

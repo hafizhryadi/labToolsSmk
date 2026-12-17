@@ -201,7 +201,7 @@ class BorrowingSuspensionTest extends TestCase
 
         $response->assertRedirect();
         $this->assertDatabaseHas('transactions', [
-            'id' => $transaction->id,
+            'transaction_code' => $transaction->transaction_code,
             'status' => 'dipinjam',
         ]);
     }
@@ -230,7 +230,7 @@ class BorrowingSuspensionTest extends TestCase
         $response->assertRedirect(route('transactions.edit', $transaction));
         $response->assertSessionHasErrors('user_id');
         $this->assertDatabaseHas('transactions', [
-            'id' => $transaction->id,
+            'transaction_code' => $transaction->transaction_code,
             'user_id' => $originalBorrower->id,
             'status' => 'dikembalikan',
         ]);

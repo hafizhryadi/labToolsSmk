@@ -34,7 +34,7 @@ type TransactionDetailItem = {
     condition_on_return: string | null;
     note: string | null;
     transaction?: {
-        id: number;
+        id: string;
         transaction_code: string;
         transaction_date: string;
         return_date: string | null;
@@ -48,7 +48,7 @@ type TransactionDetailItem = {
 };
 
 type Item = {
-    id: number;
+    id: string;
     item_code: string;
     item_name: string;
     item_type: 'alat' | 'bahan';

@@ -47,7 +47,7 @@ class LoanController extends Controller
             'return_date' => ['required', 'date', 'after_or_equal:transaction_date'],
             'purpose' => ['required', 'string', 'max:500'],
             'items' => ['required', 'array', 'min:1'],
-            'items.*.item_id' => ['required', 'integer', 'exists:items,id'],
+            'items.*.item_id' => ['required', 'string', 'exists:items,item_code'],
             'items.*.quantity' => ['required', 'integer', 'min:1'],
         ]);
 
@@ -67,8 +67,8 @@ class LoanController extends Controller
                 $item = Item::findOrFail($line['item_id']);
                 
                 $borrowedStock = (int) DB::table('transaction_details')
-                    ->join('transactions', 'transactions.id', '=', 'transaction_details.transaction_id')
-                    ->where('transaction_details.item_id', $item->id)
+                    ->join('transactions', 'transactions.transaction_code', '=', 'transaction_details.transaction_id')
+                    ->where('transaction_details.item_id', $item->getKey())
                     ->whereIn('transactions.status', ['dipinjam', 'terlambat'])
                     ->whereNull('transactions.deleted_at')
                     ->sum('transaction_details.quantity');
@@ -91,7 +91,7 @@ class LoanController extends Controller
 
             foreach ($validated['items'] as $line) {
                 TransactionDetail::create([
-                    'transaction_id' => $transaction->id,
+                    'transaction_id' => $transaction->getKey(),
                     'item_id' => $line['item_id'],
                     'quantity' => $line['quantity'],
                     'condition_on_borrow' => 'baik',

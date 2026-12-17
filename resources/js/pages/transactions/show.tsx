@@ -4,7 +4,7 @@ import { Button } from '@/components/ui/button';
 
 type Detail = { id: number; quantity: number; item?: { item_name: string } };
 type Transaction = {
-    id: number;
+    id: string;
     transaction_date: string;
     return_date: string | null;
     actual_return_date: string | null;

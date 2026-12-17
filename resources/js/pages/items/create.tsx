@@ -27,10 +27,6 @@ export default function ItemCreate() {
                             <ResourceForm action="/items">
                                 <div className="grid min-w-0 gap-5 lg:grid-cols-2">
                                     <FormField
-                                        name="item_code"
-                                        label="Kode Barang (cth: ALT-TKJ-010)"
-                                    />
-                                    <FormField
                                         name="item_name"
                                         label="Nama Peralatan / Bahan"
                                     />

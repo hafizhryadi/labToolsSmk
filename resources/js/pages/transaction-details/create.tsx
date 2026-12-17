@@ -7,7 +7,7 @@ import {
 } from '@/components/crud-page';
 import { Button } from '@/components/ui/button';
 
-type Option = { id: number; item_name?: string; transaction_date?: string };
+type Option = { id: string; item_name?: string; transaction_date?: string };
 export default function DetailCreate({
     transactions,
     items,

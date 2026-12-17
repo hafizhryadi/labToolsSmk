@@ -11,15 +11,15 @@ type CartContextType = {
     isOpen: boolean;
     setIsOpen: (open: boolean) => void;
     addItem: (tool: Tool, quantity?: number) => void;
-    removeItem: (toolId: number) => void;
-    updateQuantity: (toolId: number, quantity: number) => void;
+    removeItem: (toolId: string) => void;
+    updateQuantity: (toolId: string, quantity: number) => void;
     clearCart: () => void;
     totalCount: number;
 };
 
 const CartContext = createContext<CartContextType | undefined>(undefined);
 
-const STORAGE_KEY = 'lab_borrow_cart_v1';
+const STORAGE_KEY = 'lab_borrow_cart_v2';
 
 export function CartProvider({ children }: { children: React.ReactNode }) {
     const [items, setItems] = useState<CartItem[]>(() => {
@@ -74,11 +74,11 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
         setIsOpen(true);
     };
 
-    const removeItem = (toolId: number) => {
+    const removeItem = (toolId: string) => {
         setItems((prev) => prev.filter((item) => item.tool.id !== toolId));
     };
 
-    const updateQuantity = (toolId: number, quantity: number) => {
+    const updateQuantity = (toolId: string, quantity: number) => {
         if (quantity <= 0) {
             removeItem(toolId);
             return;
