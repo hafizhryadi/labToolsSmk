@@ -88,7 +88,7 @@ class ItemController extends Controller
         ]);
 
         if ($request->hasFile('image')) {
-            $imagePath = $request->file('image')->store('items', 'public');
+            $imagePath = $request->file('image')->store('items', config('filesystems.image_disk'));
 
             if ($imagePath === false) {
                 throw new RuntimeException('Gambar peralatan gagal disimpan.');

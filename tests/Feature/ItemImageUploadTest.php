@@ -15,7 +15,8 @@ class ItemImageUploadTest extends TestCase
 
     public function test_admin_can_create_an_item_with_an_image(): void
     {
-        Storage::fake('public');
+        $imageDisk = config('filesystems.image_disk');
+        Storage::fake($imageDisk);
 
         $response = $this->actingAs(User::factory()->admin()->create())
             ->post(route('items.store'), [
@@ -33,16 +34,16 @@ class ItemImageUploadTest extends TestCase
         $item = Item::query()->where('item_code', 'ALT-TKJ-010')->firstOrFail();
 
         $this->assertNotNull($item->image_path);
-        Storage::disk('public')->assertExists($item->image_path);
+        Storage::disk($imageDisk)->assertExists($item->image_path);
         $this->assertSame(
-            Storage::disk('public')->url($item->image_path),
+            Storage::disk($imageDisk)->url($item->image_path),
             $item->image_url,
         );
     }
 
     public function test_item_image_must_be_an_image(): void
     {
-        Storage::fake('public');
+        Storage::fake(config('filesystems.image_disk'));
 
         $response = $this->actingAs(User::factory()->admin()->create())
             ->from(route('items.create'))

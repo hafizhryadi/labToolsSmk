@@ -1,5 +1,8 @@
 <?php
 
+$defaultDisk = env('FILESYSTEM_DISK', 'local');
+$imageDisk = env('ITEM_IMAGE_DISK', $defaultDisk === 'local' ? 'public' : $defaultDisk);
+
 return [
 
     /*
@@ -13,7 +16,9 @@ return [
     |
     */
 
-    'default' => env('FILESYSTEM_DISK', 'local'),
+    'default' => $defaultDisk,
+
+    'image_disk' => $imageDisk,
 
     /*
     |--------------------------------------------------------------------------
