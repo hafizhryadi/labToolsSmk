@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\ItemController::index
- * @see app/Http/Controllers/ItemController.php:16
+ * @see app/Http/Controllers/ItemController.php:17
  * @route '/items'
  */
 export const index = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -16,7 +16,7 @@ index.definition = {
 
 /**
 * @see \App\Http\Controllers\ItemController::index
- * @see app/Http/Controllers/ItemController.php:16
+ * @see app/Http/Controllers/ItemController.php:17
  * @route '/items'
  */
 index.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ index.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\ItemController::index
- * @see app/Http/Controllers/ItemController.php:16
+ * @see app/Http/Controllers/ItemController.php:17
  * @route '/items'
  */
 index.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -34,7 +34,7 @@ index.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 })
 /**
 * @see \App\Http\Controllers\ItemController::index
- * @see app/Http/Controllers/ItemController.php:16
+ * @see app/Http/Controllers/ItemController.php:17
  * @route '/items'
  */
 index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -44,7 +44,7 @@ index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
     /**
 * @see \App\Http\Controllers\ItemController::index
- * @see app/Http/Controllers/ItemController.php:16
+ * @see app/Http/Controllers/ItemController.php:17
  * @route '/items'
  */
     const indexForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -54,7 +54,7 @@ index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
             /**
 * @see \App\Http\Controllers\ItemController::index
- * @see app/Http/Controllers/ItemController.php:16
+ * @see app/Http/Controllers/ItemController.php:17
  * @route '/items'
  */
         indexForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -63,7 +63,7 @@ index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
         })
             /**
 * @see \App\Http\Controllers\ItemController::index
- * @see app/Http/Controllers/ItemController.php:16
+ * @see app/Http/Controllers/ItemController.php:17
  * @route '/items'
  */
         indexForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -79,7 +79,7 @@ index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
     index.form = indexForm
 /**
 * @see \App\Http\Controllers\ItemController::create
- * @see app/Http/Controllers/ItemController.php:66
+ * @see app/Http/Controllers/ItemController.php:67
  * @route '/items/create'
  */
 export const create = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -94,7 +94,7 @@ create.definition = {
 
 /**
 * @see \App\Http\Controllers\ItemController::create
- * @see app/Http/Controllers/ItemController.php:66
+ * @see app/Http/Controllers/ItemController.php:67
  * @route '/items/create'
  */
 create.url = (options?: RouteQueryOptions) => {
@@ -103,7 +103,7 @@ create.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\ItemController::create
- * @see app/Http/Controllers/ItemController.php:66
+ * @see app/Http/Controllers/ItemController.php:67
  * @route '/items/create'
  */
 create.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -112,7 +112,7 @@ create.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 })
 /**
 * @see \App\Http\Controllers\ItemController::create
- * @see app/Http/Controllers/ItemController.php:66
+ * @see app/Http/Controllers/ItemController.php:67
  * @route '/items/create'
  */
 create.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -122,7 +122,7 @@ create.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
     /**
 * @see \App\Http\Controllers\ItemController::create
- * @see app/Http/Controllers/ItemController.php:66
+ * @see app/Http/Controllers/ItemController.php:67
  * @route '/items/create'
  */
     const createForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -132,7 +132,7 @@ create.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
             /**
 * @see \App\Http\Controllers\ItemController::create
- * @see app/Http/Controllers/ItemController.php:66
+ * @see app/Http/Controllers/ItemController.php:67
  * @route '/items/create'
  */
         createForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -141,7 +141,7 @@ create.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
         })
             /**
 * @see \App\Http\Controllers\ItemController::create
- * @see app/Http/Controllers/ItemController.php:66
+ * @see app/Http/Controllers/ItemController.php:67
  * @route '/items/create'
  */
         createForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -157,7 +157,7 @@ create.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
     create.form = createForm
 /**
 * @see \App\Http\Controllers\ItemController::store
- * @see app/Http/Controllers/ItemController.php:76
+ * @see app/Http/Controllers/ItemController.php:77
  * @route '/items'
  */
 export const store = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -172,7 +172,7 @@ store.definition = {
 
 /**
 * @see \App\Http\Controllers\ItemController::store
- * @see app/Http/Controllers/ItemController.php:76
+ * @see app/Http/Controllers/ItemController.php:77
  * @route '/items'
  */
 store.url = (options?: RouteQueryOptions) => {
@@ -181,7 +181,7 @@ store.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\ItemController::store
- * @see app/Http/Controllers/ItemController.php:76
+ * @see app/Http/Controllers/ItemController.php:77
  * @route '/items'
  */
 store.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -191,7 +191,7 @@ store.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 
     /**
 * @see \App\Http\Controllers\ItemController::store
- * @see app/Http/Controllers/ItemController.php:76
+ * @see app/Http/Controllers/ItemController.php:77
  * @route '/items'
  */
     const storeForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -201,7 +201,7 @@ store.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 
             /**
 * @see \App\Http\Controllers\ItemController::store
- * @see app/Http/Controllers/ItemController.php:76
+ * @see app/Http/Controllers/ItemController.php:77
  * @route '/items'
  */
         storeForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -215,7 +215,7 @@ store.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
  * @see app/Http/Controllers/ItemController.php:112
  * @route '/items/{item}'
  */
-export const show = (args: { item: number | { id: number } } | [item: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+export const show = (args: { item: string | { item_code: string } } | [item: string | { item_code: string } ] | string | { item_code: string }, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
     url: show.url(args, options),
     method: 'get',
 })
@@ -230,13 +230,13 @@ show.definition = {
  * @see app/Http/Controllers/ItemController.php:112
  * @route '/items/{item}'
  */
-show.url = (args: { item: number | { id: number } } | [item: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions) => {
+show.url = (args: { item: string | { item_code: string } } | [item: string | { item_code: string } ] | string | { item_code: string }, options?: RouteQueryOptions) => {
     if (typeof args === 'string' || typeof args === 'number') {
         args = { item: args }
     }
 
-            if (typeof args === 'object' && !Array.isArray(args) && 'id' in args) {
-            args = { item: args.id }
+            if (typeof args === 'object' && !Array.isArray(args) && 'item_code' in args) {
+            args = { item: args.item_code }
         }
     
     if (Array.isArray(args)) {
@@ -249,7 +249,7 @@ show.url = (args: { item: number | { id: number } } | [item: number | { id: numb
 
     const parsedArgs = {
                         item: typeof args.item === 'object'
-                ? args.item.id
+                ? args.item.item_code
                 : args.item,
                 }
 
@@ -263,7 +263,7 @@ show.url = (args: { item: number | { id: number } } | [item: number | { id: numb
  * @see app/Http/Controllers/ItemController.php:112
  * @route '/items/{item}'
  */
-show.get = (args: { item: number | { id: number } } | [item: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+show.get = (args: { item: string | { item_code: string } } | [item: string | { item_code: string } ] | string | { item_code: string }, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
     url: show.url(args, options),
     method: 'get',
 })
@@ -272,7 +272,7 @@ show.get = (args: { item: number | { id: number } } | [item: number | { id: numb
  * @see app/Http/Controllers/ItemController.php:112
  * @route '/items/{item}'
  */
-show.head = (args: { item: number | { id: number } } | [item: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+show.head = (args: { item: string | { item_code: string } } | [item: string | { item_code: string } ] | string | { item_code: string }, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
     url: show.url(args, options),
     method: 'head',
 })
@@ -282,7 +282,7 @@ show.head = (args: { item: number | { id: number } } | [item: number | { id: num
  * @see app/Http/Controllers/ItemController.php:112
  * @route '/items/{item}'
  */
-    const showForm = (args: { item: number | { id: number } } | [item: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    const showForm = (args: { item: string | { item_code: string } } | [item: string | { item_code: string } ] | string | { item_code: string }, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
         action: show.url(args, options),
         method: 'get',
     })
@@ -292,7 +292,7 @@ show.head = (args: { item: number | { id: number } } | [item: number | { id: num
  * @see app/Http/Controllers/ItemController.php:112
  * @route '/items/{item}'
  */
-        showForm.get = (args: { item: number | { id: number } } | [item: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+        showForm.get = (args: { item: string | { item_code: string } } | [item: string | { item_code: string } ] | string | { item_code: string }, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
             action: show.url(args, options),
             method: 'get',
         })
@@ -301,7 +301,7 @@ show.head = (args: { item: number | { id: number } } | [item: number | { id: num
  * @see app/Http/Controllers/ItemController.php:112
  * @route '/items/{item}'
  */
-        showForm.head = (args: { item: number | { id: number } } | [item: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+        showForm.head = (args: { item: string | { item_code: string } } | [item: string | { item_code: string } ] | string | { item_code: string }, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
             action: show.url(args, {
                         [options?.mergeQuery ? 'mergeQuery' : 'query']: {
                             _method: 'HEAD',
@@ -317,7 +317,7 @@ show.head = (args: { item: number | { id: number } } | [item: number | { id: num
  * @see app/Http/Controllers/ItemController.php:124
  * @route '/items/{item}/edit'
  */
-export const edit = (args: { item: number | { id: number } } | [item: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+export const edit = (args: { item: string | { item_code: string } } | [item: string | { item_code: string } ] | string | { item_code: string }, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
     url: edit.url(args, options),
     method: 'get',
 })
@@ -332,13 +332,13 @@ edit.definition = {
  * @see app/Http/Controllers/ItemController.php:124
  * @route '/items/{item}/edit'
  */
-edit.url = (args: { item: number | { id: number } } | [item: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions) => {
+edit.url = (args: { item: string | { item_code: string } } | [item: string | { item_code: string } ] | string | { item_code: string }, options?: RouteQueryOptions) => {
     if (typeof args === 'string' || typeof args === 'number') {
         args = { item: args }
     }
 
-            if (typeof args === 'object' && !Array.isArray(args) && 'id' in args) {
-            args = { item: args.id }
+            if (typeof args === 'object' && !Array.isArray(args) && 'item_code' in args) {
+            args = { item: args.item_code }
         }
     
     if (Array.isArray(args)) {
@@ -351,7 +351,7 @@ edit.url = (args: { item: number | { id: number } } | [item: number | { id: numb
 
     const parsedArgs = {
                         item: typeof args.item === 'object'
-                ? args.item.id
+                ? args.item.item_code
                 : args.item,
                 }
 
@@ -365,7 +365,7 @@ edit.url = (args: { item: number | { id: number } } | [item: number | { id: numb
  * @see app/Http/Controllers/ItemController.php:124
  * @route '/items/{item}/edit'
  */
-edit.get = (args: { item: number | { id: number } } | [item: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+edit.get = (args: { item: string | { item_code: string } } | [item: string | { item_code: string } ] | string | { item_code: string }, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
     url: edit.url(args, options),
     method: 'get',
 })
@@ -374,7 +374,7 @@ edit.get = (args: { item: number | { id: number } } | [item: number | { id: numb
  * @see app/Http/Controllers/ItemController.php:124
  * @route '/items/{item}/edit'
  */
-edit.head = (args: { item: number | { id: number } } | [item: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+edit.head = (args: { item: string | { item_code: string } } | [item: string | { item_code: string } ] | string | { item_code: string }, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
     url: edit.url(args, options),
     method: 'head',
 })
@@ -384,7 +384,7 @@ edit.head = (args: { item: number | { id: number } } | [item: number | { id: num
  * @see app/Http/Controllers/ItemController.php:124
  * @route '/items/{item}/edit'
  */
-    const editForm = (args: { item: number | { id: number } } | [item: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    const editForm = (args: { item: string | { item_code: string } } | [item: string | { item_code: string } ] | string | { item_code: string }, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
         action: edit.url(args, options),
         method: 'get',
     })
@@ -394,7 +394,7 @@ edit.head = (args: { item: number | { id: number } } | [item: number | { id: num
  * @see app/Http/Controllers/ItemController.php:124
  * @route '/items/{item}/edit'
  */
-        editForm.get = (args: { item: number | { id: number } } | [item: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+        editForm.get = (args: { item: string | { item_code: string } } | [item: string | { item_code: string } ] | string | { item_code: string }, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
             action: edit.url(args, options),
             method: 'get',
         })
@@ -403,7 +403,7 @@ edit.head = (args: { item: number | { id: number } } | [item: number | { id: num
  * @see app/Http/Controllers/ItemController.php:124
  * @route '/items/{item}/edit'
  */
-        editForm.head = (args: { item: number | { id: number } } | [item: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+        editForm.head = (args: { item: string | { item_code: string } } | [item: string | { item_code: string } ] | string | { item_code: string }, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
             action: edit.url(args, {
                         [options?.mergeQuery ? 'mergeQuery' : 'query']: {
                             _method: 'HEAD',
@@ -419,7 +419,7 @@ edit.head = (args: { item: number | { id: number } } | [item: number | { id: num
  * @see app/Http/Controllers/ItemController.php:134
  * @route '/items/{item}'
  */
-export const update = (args: { item: number | { id: number } } | [item: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'put'> => ({
+export const update = (args: { item: string | { item_code: string } } | [item: string | { item_code: string } ] | string | { item_code: string }, options?: RouteQueryOptions): RouteDefinition<'put'> => ({
     url: update.url(args, options),
     method: 'put',
 })
@@ -434,13 +434,13 @@ update.definition = {
  * @see app/Http/Controllers/ItemController.php:134
  * @route '/items/{item}'
  */
-update.url = (args: { item: number | { id: number } } | [item: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions) => {
+update.url = (args: { item: string | { item_code: string } } | [item: string | { item_code: string } ] | string | { item_code: string }, options?: RouteQueryOptions) => {
     if (typeof args === 'string' || typeof args === 'number') {
         args = { item: args }
     }
 
-            if (typeof args === 'object' && !Array.isArray(args) && 'id' in args) {
-            args = { item: args.id }
+            if (typeof args === 'object' && !Array.isArray(args) && 'item_code' in args) {
+            args = { item: args.item_code }
         }
     
     if (Array.isArray(args)) {
@@ -453,7 +453,7 @@ update.url = (args: { item: number | { id: number } } | [item: number | { id: nu
 
     const parsedArgs = {
                         item: typeof args.item === 'object'
-                ? args.item.id
+                ? args.item.item_code
                 : args.item,
                 }
 
@@ -467,7 +467,7 @@ update.url = (args: { item: number | { id: number } } | [item: number | { id: nu
  * @see app/Http/Controllers/ItemController.php:134
  * @route '/items/{item}'
  */
-update.put = (args: { item: number | { id: number } } | [item: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'put'> => ({
+update.put = (args: { item: string | { item_code: string } } | [item: string | { item_code: string } ] | string | { item_code: string }, options?: RouteQueryOptions): RouteDefinition<'put'> => ({
     url: update.url(args, options),
     method: 'put',
 })
@@ -476,7 +476,7 @@ update.put = (args: { item: number | { id: number } } | [item: number | { id: nu
  * @see app/Http/Controllers/ItemController.php:134
  * @route '/items/{item}'
  */
-update.patch = (args: { item: number | { id: number } } | [item: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'patch'> => ({
+update.patch = (args: { item: string | { item_code: string } } | [item: string | { item_code: string } ] | string | { item_code: string }, options?: RouteQueryOptions): RouteDefinition<'patch'> => ({
     url: update.url(args, options),
     method: 'patch',
 })
@@ -486,7 +486,7 @@ update.patch = (args: { item: number | { id: number } } | [item: number | { id: 
  * @see app/Http/Controllers/ItemController.php:134
  * @route '/items/{item}'
  */
-    const updateForm = (args: { item: number | { id: number } } | [item: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+    const updateForm = (args: { item: string | { item_code: string } } | [item: string | { item_code: string } ] | string | { item_code: string }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
         action: update.url(args, {
                     [options?.mergeQuery ? 'mergeQuery' : 'query']: {
                         _method: 'PUT',
@@ -501,7 +501,7 @@ update.patch = (args: { item: number | { id: number } } | [item: number | { id: 
  * @see app/Http/Controllers/ItemController.php:134
  * @route '/items/{item}'
  */
-        updateForm.put = (args: { item: number | { id: number } } | [item: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+        updateForm.put = (args: { item: string | { item_code: string } } | [item: string | { item_code: string } ] | string | { item_code: string }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
             action: update.url(args, {
                         [options?.mergeQuery ? 'mergeQuery' : 'query']: {
                             _method: 'PUT',
@@ -515,7 +515,7 @@ update.patch = (args: { item: number | { id: number } } | [item: number | { id: 
  * @see app/Http/Controllers/ItemController.php:134
  * @route '/items/{item}'
  */
-        updateForm.patch = (args: { item: number | { id: number } } | [item: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+        updateForm.patch = (args: { item: string | { item_code: string } } | [item: string | { item_code: string } ] | string | { item_code: string }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
             action: update.url(args, {
                         [options?.mergeQuery ? 'mergeQuery' : 'query']: {
                             _method: 'PATCH',
@@ -528,10 +528,10 @@ update.patch = (args: { item: number | { id: number } } | [item: number | { id: 
     update.form = updateForm
 /**
 * @see \App\Http\Controllers\ItemController::destroy
- * @see app/Http/Controllers/ItemController.php:157
+ * @see app/Http/Controllers/ItemController.php:156
  * @route '/items/{item}'
  */
-export const destroy = (args: { item: number | { id: number } } | [item: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'delete'> => ({
+export const destroy = (args: { item: string | { item_code: string } } | [item: string | { item_code: string } ] | string | { item_code: string }, options?: RouteQueryOptions): RouteDefinition<'delete'> => ({
     url: destroy.url(args, options),
     method: 'delete',
 })
@@ -543,16 +543,16 @@ destroy.definition = {
 
 /**
 * @see \App\Http\Controllers\ItemController::destroy
- * @see app/Http/Controllers/ItemController.php:157
+ * @see app/Http/Controllers/ItemController.php:156
  * @route '/items/{item}'
  */
-destroy.url = (args: { item: number | { id: number } } | [item: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions) => {
+destroy.url = (args: { item: string | { item_code: string } } | [item: string | { item_code: string } ] | string | { item_code: string }, options?: RouteQueryOptions) => {
     if (typeof args === 'string' || typeof args === 'number') {
         args = { item: args }
     }
 
-            if (typeof args === 'object' && !Array.isArray(args) && 'id' in args) {
-            args = { item: args.id }
+            if (typeof args === 'object' && !Array.isArray(args) && 'item_code' in args) {
+            args = { item: args.item_code }
         }
     
     if (Array.isArray(args)) {
@@ -565,7 +565,7 @@ destroy.url = (args: { item: number | { id: number } } | [item: number | { id: n
 
     const parsedArgs = {
                         item: typeof args.item === 'object'
-                ? args.item.id
+                ? args.item.item_code
                 : args.item,
                 }
 
@@ -576,20 +576,20 @@ destroy.url = (args: { item: number | { id: number } } | [item: number | { id: n
 
 /**
 * @see \App\Http\Controllers\ItemController::destroy
- * @see app/Http/Controllers/ItemController.php:157
+ * @see app/Http/Controllers/ItemController.php:156
  * @route '/items/{item}'
  */
-destroy.delete = (args: { item: number | { id: number } } | [item: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'delete'> => ({
+destroy.delete = (args: { item: string | { item_code: string } } | [item: string | { item_code: string } ] | string | { item_code: string }, options?: RouteQueryOptions): RouteDefinition<'delete'> => ({
     url: destroy.url(args, options),
     method: 'delete',
 })
 
     /**
 * @see \App\Http\Controllers\ItemController::destroy
- * @see app/Http/Controllers/ItemController.php:157
+ * @see app/Http/Controllers/ItemController.php:156
  * @route '/items/{item}'
  */
-    const destroyForm = (args: { item: number | { id: number } } | [item: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+    const destroyForm = (args: { item: string | { item_code: string } } | [item: string | { item_code: string } ] | string | { item_code: string }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
         action: destroy.url(args, {
                     [options?.mergeQuery ? 'mergeQuery' : 'query']: {
                         _method: 'DELETE',
@@ -601,10 +601,10 @@ destroy.delete = (args: { item: number | { id: number } } | [item: number | { id
 
             /**
 * @see \App\Http\Controllers\ItemController::destroy
- * @see app/Http/Controllers/ItemController.php:157
+ * @see app/Http/Controllers/ItemController.php:156
  * @route '/items/{item}'
  */
-        destroyForm.delete = (args: { item: number | { id: number } } | [item: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+        destroyForm.delete = (args: { item: string | { item_code: string } } | [item: string | { item_code: string } ] | string | { item_code: string }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
             action: destroy.url(args, {
                         [options?.mergeQuery ? 'mergeQuery' : 'query']: {
                             _method: 'DELETE',

@@ -160,7 +160,7 @@ index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
  * @see app/Http/Controllers/ToolController.php:90
  * @route '/tools/{item}'
  */
-export const show = (args: { item: number | { id: number } } | [item: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+export const show = (args: { item: string | { item_code: string } } | [item: string | { item_code: string } ] | string | { item_code: string }, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
     url: show.url(args, options),
     method: 'get',
 })
@@ -175,13 +175,13 @@ show.definition = {
  * @see app/Http/Controllers/ToolController.php:90
  * @route '/tools/{item}'
  */
-show.url = (args: { item: number | { id: number } } | [item: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions) => {
+show.url = (args: { item: string | { item_code: string } } | [item: string | { item_code: string } ] | string | { item_code: string }, options?: RouteQueryOptions) => {
     if (typeof args === 'string' || typeof args === 'number') {
         args = { item: args }
     }
 
-            if (typeof args === 'object' && !Array.isArray(args) && 'id' in args) {
-            args = { item: args.id }
+            if (typeof args === 'object' && !Array.isArray(args) && 'item_code' in args) {
+            args = { item: args.item_code }
         }
     
     if (Array.isArray(args)) {
@@ -194,7 +194,7 @@ show.url = (args: { item: number | { id: number } } | [item: number | { id: numb
 
     const parsedArgs = {
                         item: typeof args.item === 'object'
-                ? args.item.id
+                ? args.item.item_code
                 : args.item,
                 }
 
@@ -208,7 +208,7 @@ show.url = (args: { item: number | { id: number } } | [item: number | { id: numb
  * @see app/Http/Controllers/ToolController.php:90
  * @route '/tools/{item}'
  */
-show.get = (args: { item: number | { id: number } } | [item: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+show.get = (args: { item: string | { item_code: string } } | [item: string | { item_code: string } ] | string | { item_code: string }, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
     url: show.url(args, options),
     method: 'get',
 })
@@ -217,7 +217,7 @@ show.get = (args: { item: number | { id: number } } | [item: number | { id: numb
  * @see app/Http/Controllers/ToolController.php:90
  * @route '/tools/{item}'
  */
-show.head = (args: { item: number | { id: number } } | [item: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+show.head = (args: { item: string | { item_code: string } } | [item: string | { item_code: string } ] | string | { item_code: string }, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
     url: show.url(args, options),
     method: 'head',
 })
@@ -227,7 +227,7 @@ show.head = (args: { item: number | { id: number } } | [item: number | { id: num
  * @see app/Http/Controllers/ToolController.php:90
  * @route '/tools/{item}'
  */
-    const showForm = (args: { item: number | { id: number } } | [item: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    const showForm = (args: { item: string | { item_code: string } } | [item: string | { item_code: string } ] | string | { item_code: string }, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
         action: show.url(args, options),
         method: 'get',
     })
@@ -237,7 +237,7 @@ show.head = (args: { item: number | { id: number } } | [item: number | { id: num
  * @see app/Http/Controllers/ToolController.php:90
  * @route '/tools/{item}'
  */
-        showForm.get = (args: { item: number | { id: number } } | [item: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+        showForm.get = (args: { item: string | { item_code: string } } | [item: string | { item_code: string } ] | string | { item_code: string }, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
             action: show.url(args, options),
             method: 'get',
         })
@@ -246,7 +246,7 @@ show.head = (args: { item: number | { id: number } } | [item: number | { id: num
  * @see app/Http/Controllers/ToolController.php:90
  * @route '/tools/{item}'
  */
-        showForm.head = (args: { item: number | { id: number } } | [item: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+        showForm.head = (args: { item: string | { item_code: string } } | [item: string | { item_code: string } ] | string | { item_code: string }, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
             action: show.url(args, {
                         [options?.mergeQuery ? 'mergeQuery' : 'query']: {
                             _method: 'HEAD',

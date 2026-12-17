@@ -215,7 +215,7 @@ store.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
  * @see app/Http/Controllers/TransactionController.php:131
  * @route '/transactions/{transaction}'
  */
-export const show = (args: { transaction: number | { id: number } } | [transaction: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+export const show = (args: { transaction: string | { transaction_code: string } } | [transaction: string | { transaction_code: string } ] | string | { transaction_code: string }, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
     url: show.url(args, options),
     method: 'get',
 })
@@ -230,13 +230,13 @@ show.definition = {
  * @see app/Http/Controllers/TransactionController.php:131
  * @route '/transactions/{transaction}'
  */
-show.url = (args: { transaction: number | { id: number } } | [transaction: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions) => {
+show.url = (args: { transaction: string | { transaction_code: string } } | [transaction: string | { transaction_code: string } ] | string | { transaction_code: string }, options?: RouteQueryOptions) => {
     if (typeof args === 'string' || typeof args === 'number') {
         args = { transaction: args }
     }
 
-            if (typeof args === 'object' && !Array.isArray(args) && 'id' in args) {
-            args = { transaction: args.id }
+            if (typeof args === 'object' && !Array.isArray(args) && 'transaction_code' in args) {
+            args = { transaction: args.transaction_code }
         }
     
     if (Array.isArray(args)) {
@@ -249,7 +249,7 @@ show.url = (args: { transaction: number | { id: number } } | [transaction: numbe
 
     const parsedArgs = {
                         transaction: typeof args.transaction === 'object'
-                ? args.transaction.id
+                ? args.transaction.transaction_code
                 : args.transaction,
                 }
 
@@ -263,7 +263,7 @@ show.url = (args: { transaction: number | { id: number } } | [transaction: numbe
  * @see app/Http/Controllers/TransactionController.php:131
  * @route '/transactions/{transaction}'
  */
-show.get = (args: { transaction: number | { id: number } } | [transaction: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+show.get = (args: { transaction: string | { transaction_code: string } } | [transaction: string | { transaction_code: string } ] | string | { transaction_code: string }, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
     url: show.url(args, options),
     method: 'get',
 })
@@ -272,7 +272,7 @@ show.get = (args: { transaction: number | { id: number } } | [transaction: numbe
  * @see app/Http/Controllers/TransactionController.php:131
  * @route '/transactions/{transaction}'
  */
-show.head = (args: { transaction: number | { id: number } } | [transaction: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+show.head = (args: { transaction: string | { transaction_code: string } } | [transaction: string | { transaction_code: string } ] | string | { transaction_code: string }, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
     url: show.url(args, options),
     method: 'head',
 })
@@ -282,7 +282,7 @@ show.head = (args: { transaction: number | { id: number } } | [transaction: numb
  * @see app/Http/Controllers/TransactionController.php:131
  * @route '/transactions/{transaction}'
  */
-    const showForm = (args: { transaction: number | { id: number } } | [transaction: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    const showForm = (args: { transaction: string | { transaction_code: string } } | [transaction: string | { transaction_code: string } ] | string | { transaction_code: string }, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
         action: show.url(args, options),
         method: 'get',
     })
@@ -292,7 +292,7 @@ show.head = (args: { transaction: number | { id: number } } | [transaction: numb
  * @see app/Http/Controllers/TransactionController.php:131
  * @route '/transactions/{transaction}'
  */
-        showForm.get = (args: { transaction: number | { id: number } } | [transaction: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+        showForm.get = (args: { transaction: string | { transaction_code: string } } | [transaction: string | { transaction_code: string } ] | string | { transaction_code: string }, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
             action: show.url(args, options),
             method: 'get',
         })
@@ -301,7 +301,7 @@ show.head = (args: { transaction: number | { id: number } } | [transaction: numb
  * @see app/Http/Controllers/TransactionController.php:131
  * @route '/transactions/{transaction}'
  */
-        showForm.head = (args: { transaction: number | { id: number } } | [transaction: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+        showForm.head = (args: { transaction: string | { transaction_code: string } } | [transaction: string | { transaction_code: string } ] | string | { transaction_code: string }, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
             action: show.url(args, {
                         [options?.mergeQuery ? 'mergeQuery' : 'query']: {
                             _method: 'HEAD',
@@ -317,7 +317,7 @@ show.head = (args: { transaction: number | { id: number } } | [transaction: numb
  * @see app/Http/Controllers/TransactionController.php:143
  * @route '/transactions/{transaction}/edit'
  */
-export const edit = (args: { transaction: number | { id: number } } | [transaction: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+export const edit = (args: { transaction: string | { transaction_code: string } } | [transaction: string | { transaction_code: string } ] | string | { transaction_code: string }, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
     url: edit.url(args, options),
     method: 'get',
 })
@@ -332,13 +332,13 @@ edit.definition = {
  * @see app/Http/Controllers/TransactionController.php:143
  * @route '/transactions/{transaction}/edit'
  */
-edit.url = (args: { transaction: number | { id: number } } | [transaction: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions) => {
+edit.url = (args: { transaction: string | { transaction_code: string } } | [transaction: string | { transaction_code: string } ] | string | { transaction_code: string }, options?: RouteQueryOptions) => {
     if (typeof args === 'string' || typeof args === 'number') {
         args = { transaction: args }
     }
 
-            if (typeof args === 'object' && !Array.isArray(args) && 'id' in args) {
-            args = { transaction: args.id }
+            if (typeof args === 'object' && !Array.isArray(args) && 'transaction_code' in args) {
+            args = { transaction: args.transaction_code }
         }
     
     if (Array.isArray(args)) {
@@ -351,7 +351,7 @@ edit.url = (args: { transaction: number | { id: number } } | [transaction: numbe
 
     const parsedArgs = {
                         transaction: typeof args.transaction === 'object'
-                ? args.transaction.id
+                ? args.transaction.transaction_code
                 : args.transaction,
                 }
 
@@ -365,7 +365,7 @@ edit.url = (args: { transaction: number | { id: number } } | [transaction: numbe
  * @see app/Http/Controllers/TransactionController.php:143
  * @route '/transactions/{transaction}/edit'
  */
-edit.get = (args: { transaction: number | { id: number } } | [transaction: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+edit.get = (args: { transaction: string | { transaction_code: string } } | [transaction: string | { transaction_code: string } ] | string | { transaction_code: string }, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
     url: edit.url(args, options),
     method: 'get',
 })
@@ -374,7 +374,7 @@ edit.get = (args: { transaction: number | { id: number } } | [transaction: numbe
  * @see app/Http/Controllers/TransactionController.php:143
  * @route '/transactions/{transaction}/edit'
  */
-edit.head = (args: { transaction: number | { id: number } } | [transaction: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+edit.head = (args: { transaction: string | { transaction_code: string } } | [transaction: string | { transaction_code: string } ] | string | { transaction_code: string }, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
     url: edit.url(args, options),
     method: 'head',
 })
@@ -384,7 +384,7 @@ edit.head = (args: { transaction: number | { id: number } } | [transaction: numb
  * @see app/Http/Controllers/TransactionController.php:143
  * @route '/transactions/{transaction}/edit'
  */
-    const editForm = (args: { transaction: number | { id: number } } | [transaction: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    const editForm = (args: { transaction: string | { transaction_code: string } } | [transaction: string | { transaction_code: string } ] | string | { transaction_code: string }, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
         action: edit.url(args, options),
         method: 'get',
     })
@@ -394,7 +394,7 @@ edit.head = (args: { transaction: number | { id: number } } | [transaction: numb
  * @see app/Http/Controllers/TransactionController.php:143
  * @route '/transactions/{transaction}/edit'
  */
-        editForm.get = (args: { transaction: number | { id: number } } | [transaction: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+        editForm.get = (args: { transaction: string | { transaction_code: string } } | [transaction: string | { transaction_code: string } ] | string | { transaction_code: string }, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
             action: edit.url(args, options),
             method: 'get',
         })
@@ -403,7 +403,7 @@ edit.head = (args: { transaction: number | { id: number } } | [transaction: numb
  * @see app/Http/Controllers/TransactionController.php:143
  * @route '/transactions/{transaction}/edit'
  */
-        editForm.head = (args: { transaction: number | { id: number } } | [transaction: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+        editForm.head = (args: { transaction: string | { transaction_code: string } } | [transaction: string | { transaction_code: string } ] | string | { transaction_code: string }, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
             action: edit.url(args, {
                         [options?.mergeQuery ? 'mergeQuery' : 'query']: {
                             _method: 'HEAD',
@@ -419,7 +419,7 @@ edit.head = (args: { transaction: number | { id: number } } | [transaction: numb
  * @see app/Http/Controllers/TransactionController.php:156
  * @route '/transactions/{transaction}'
  */
-export const update = (args: { transaction: number | { id: number } } | [transaction: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'put'> => ({
+export const update = (args: { transaction: string | { transaction_code: string } } | [transaction: string | { transaction_code: string } ] | string | { transaction_code: string }, options?: RouteQueryOptions): RouteDefinition<'put'> => ({
     url: update.url(args, options),
     method: 'put',
 })
@@ -434,13 +434,13 @@ update.definition = {
  * @see app/Http/Controllers/TransactionController.php:156
  * @route '/transactions/{transaction}'
  */
-update.url = (args: { transaction: number | { id: number } } | [transaction: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions) => {
+update.url = (args: { transaction: string | { transaction_code: string } } | [transaction: string | { transaction_code: string } ] | string | { transaction_code: string }, options?: RouteQueryOptions) => {
     if (typeof args === 'string' || typeof args === 'number') {
         args = { transaction: args }
     }
 
-            if (typeof args === 'object' && !Array.isArray(args) && 'id' in args) {
-            args = { transaction: args.id }
+            if (typeof args === 'object' && !Array.isArray(args) && 'transaction_code' in args) {
+            args = { transaction: args.transaction_code }
         }
     
     if (Array.isArray(args)) {
@@ -453,7 +453,7 @@ update.url = (args: { transaction: number | { id: number } } | [transaction: num
 
     const parsedArgs = {
                         transaction: typeof args.transaction === 'object'
-                ? args.transaction.id
+                ? args.transaction.transaction_code
                 : args.transaction,
                 }
 
@@ -467,7 +467,7 @@ update.url = (args: { transaction: number | { id: number } } | [transaction: num
  * @see app/Http/Controllers/TransactionController.php:156
  * @route '/transactions/{transaction}'
  */
-update.put = (args: { transaction: number | { id: number } } | [transaction: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'put'> => ({
+update.put = (args: { transaction: string | { transaction_code: string } } | [transaction: string | { transaction_code: string } ] | string | { transaction_code: string }, options?: RouteQueryOptions): RouteDefinition<'put'> => ({
     url: update.url(args, options),
     method: 'put',
 })
@@ -476,7 +476,7 @@ update.put = (args: { transaction: number | { id: number } } | [transaction: num
  * @see app/Http/Controllers/TransactionController.php:156
  * @route '/transactions/{transaction}'
  */
-update.patch = (args: { transaction: number | { id: number } } | [transaction: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'patch'> => ({
+update.patch = (args: { transaction: string | { transaction_code: string } } | [transaction: string | { transaction_code: string } ] | string | { transaction_code: string }, options?: RouteQueryOptions): RouteDefinition<'patch'> => ({
     url: update.url(args, options),
     method: 'patch',
 })
@@ -486,7 +486,7 @@ update.patch = (args: { transaction: number | { id: number } } | [transaction: n
  * @see app/Http/Controllers/TransactionController.php:156
  * @route '/transactions/{transaction}'
  */
-    const updateForm = (args: { transaction: number | { id: number } } | [transaction: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+    const updateForm = (args: { transaction: string | { transaction_code: string } } | [transaction: string | { transaction_code: string } ] | string | { transaction_code: string }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
         action: update.url(args, {
                     [options?.mergeQuery ? 'mergeQuery' : 'query']: {
                         _method: 'PUT',
@@ -501,7 +501,7 @@ update.patch = (args: { transaction: number | { id: number } } | [transaction: n
  * @see app/Http/Controllers/TransactionController.php:156
  * @route '/transactions/{transaction}'
  */
-        updateForm.put = (args: { transaction: number | { id: number } } | [transaction: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+        updateForm.put = (args: { transaction: string | { transaction_code: string } } | [transaction: string | { transaction_code: string } ] | string | { transaction_code: string }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
             action: update.url(args, {
                         [options?.mergeQuery ? 'mergeQuery' : 'query']: {
                             _method: 'PUT',
@@ -515,7 +515,7 @@ update.patch = (args: { transaction: number | { id: number } } | [transaction: n
  * @see app/Http/Controllers/TransactionController.php:156
  * @route '/transactions/{transaction}'
  */
-        updateForm.patch = (args: { transaction: number | { id: number } } | [transaction: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+        updateForm.patch = (args: { transaction: string | { transaction_code: string } } | [transaction: string | { transaction_code: string } ] | string | { transaction_code: string }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
             action: update.url(args, {
                         [options?.mergeQuery ? 'mergeQuery' : 'query']: {
                             _method: 'PATCH',
@@ -531,7 +531,7 @@ update.patch = (args: { transaction: number | { id: number } } | [transaction: n
  * @see app/Http/Controllers/TransactionController.php:319
  * @route '/transactions/{transaction}'
  */
-export const destroy = (args: { transaction: number | { id: number } } | [transaction: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'delete'> => ({
+export const destroy = (args: { transaction: string | { transaction_code: string } } | [transaction: string | { transaction_code: string } ] | string | { transaction_code: string }, options?: RouteQueryOptions): RouteDefinition<'delete'> => ({
     url: destroy.url(args, options),
     method: 'delete',
 })
@@ -546,13 +546,13 @@ destroy.definition = {
  * @see app/Http/Controllers/TransactionController.php:319
  * @route '/transactions/{transaction}'
  */
-destroy.url = (args: { transaction: number | { id: number } } | [transaction: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions) => {
+destroy.url = (args: { transaction: string | { transaction_code: string } } | [transaction: string | { transaction_code: string } ] | string | { transaction_code: string }, options?: RouteQueryOptions) => {
     if (typeof args === 'string' || typeof args === 'number') {
         args = { transaction: args }
     }
 
-            if (typeof args === 'object' && !Array.isArray(args) && 'id' in args) {
-            args = { transaction: args.id }
+            if (typeof args === 'object' && !Array.isArray(args) && 'transaction_code' in args) {
+            args = { transaction: args.transaction_code }
         }
     
     if (Array.isArray(args)) {
@@ -565,7 +565,7 @@ destroy.url = (args: { transaction: number | { id: number } } | [transaction: nu
 
     const parsedArgs = {
                         transaction: typeof args.transaction === 'object'
-                ? args.transaction.id
+                ? args.transaction.transaction_code
                 : args.transaction,
                 }
 
@@ -579,7 +579,7 @@ destroy.url = (args: { transaction: number | { id: number } } | [transaction: nu
  * @see app/Http/Controllers/TransactionController.php:319
  * @route '/transactions/{transaction}'
  */
-destroy.delete = (args: { transaction: number | { id: number } } | [transaction: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'delete'> => ({
+destroy.delete = (args: { transaction: string | { transaction_code: string } } | [transaction: string | { transaction_code: string } ] | string | { transaction_code: string }, options?: RouteQueryOptions): RouteDefinition<'delete'> => ({
     url: destroy.url(args, options),
     method: 'delete',
 })
@@ -589,7 +589,7 @@ destroy.delete = (args: { transaction: number | { id: number } } | [transaction:
  * @see app/Http/Controllers/TransactionController.php:319
  * @route '/transactions/{transaction}'
  */
-    const destroyForm = (args: { transaction: number | { id: number } } | [transaction: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+    const destroyForm = (args: { transaction: string | { transaction_code: string } } | [transaction: string | { transaction_code: string } ] | string | { transaction_code: string }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
         action: destroy.url(args, {
                     [options?.mergeQuery ? 'mergeQuery' : 'query']: {
                         _method: 'DELETE',
@@ -604,7 +604,7 @@ destroy.delete = (args: { transaction: number | { id: number } } | [transaction:
  * @see app/Http/Controllers/TransactionController.php:319
  * @route '/transactions/{transaction}'
  */
-        destroyForm.delete = (args: { transaction: number | { id: number } } | [transaction: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+        destroyForm.delete = (args: { transaction: string | { transaction_code: string } } | [transaction: string | { transaction_code: string } ] | string | { transaction_code: string }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
             action: destroy.url(args, {
                         [options?.mergeQuery ? 'mergeQuery' : 'query']: {
                             _method: 'DELETE',
@@ -620,7 +620,7 @@ destroy.delete = (args: { transaction: number | { id: number } } | [transaction:
  * @see app/Http/Controllers/TransactionController.php:212
  * @route '/transactions/{transaction}/approve'
  */
-export const approve = (args: { transaction: number | { id: number } } | [transaction: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+export const approve = (args: { transaction: string | { transaction_code: string } } | [transaction: string | { transaction_code: string } ] | string | { transaction_code: string }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
     url: approve.url(args, options),
     method: 'post',
 })
@@ -635,13 +635,13 @@ approve.definition = {
  * @see app/Http/Controllers/TransactionController.php:212
  * @route '/transactions/{transaction}/approve'
  */
-approve.url = (args: { transaction: number | { id: number } } | [transaction: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions) => {
+approve.url = (args: { transaction: string | { transaction_code: string } } | [transaction: string | { transaction_code: string } ] | string | { transaction_code: string }, options?: RouteQueryOptions) => {
     if (typeof args === 'string' || typeof args === 'number') {
         args = { transaction: args }
     }
 
-            if (typeof args === 'object' && !Array.isArray(args) && 'id' in args) {
-            args = { transaction: args.id }
+            if (typeof args === 'object' && !Array.isArray(args) && 'transaction_code' in args) {
+            args = { transaction: args.transaction_code }
         }
     
     if (Array.isArray(args)) {
@@ -654,7 +654,7 @@ approve.url = (args: { transaction: number | { id: number } } | [transaction: nu
 
     const parsedArgs = {
                         transaction: typeof args.transaction === 'object'
-                ? args.transaction.id
+                ? args.transaction.transaction_code
                 : args.transaction,
                 }
 
@@ -668,7 +668,7 @@ approve.url = (args: { transaction: number | { id: number } } | [transaction: nu
  * @see app/Http/Controllers/TransactionController.php:212
  * @route '/transactions/{transaction}/approve'
  */
-approve.post = (args: { transaction: number | { id: number } } | [transaction: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+approve.post = (args: { transaction: string | { transaction_code: string } } | [transaction: string | { transaction_code: string } ] | string | { transaction_code: string }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
     url: approve.url(args, options),
     method: 'post',
 })
@@ -678,7 +678,7 @@ approve.post = (args: { transaction: number | { id: number } } | [transaction: n
  * @see app/Http/Controllers/TransactionController.php:212
  * @route '/transactions/{transaction}/approve'
  */
-    const approveForm = (args: { transaction: number | { id: number } } | [transaction: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+    const approveForm = (args: { transaction: string | { transaction_code: string } } | [transaction: string | { transaction_code: string } ] | string | { transaction_code: string }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
         action: approve.url(args, options),
         method: 'post',
     })
@@ -688,7 +688,7 @@ approve.post = (args: { transaction: number | { id: number } } | [transaction: n
  * @see app/Http/Controllers/TransactionController.php:212
  * @route '/transactions/{transaction}/approve'
  */
-        approveForm.post = (args: { transaction: number | { id: number } } | [transaction: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+        approveForm.post = (args: { transaction: string | { transaction_code: string } } | [transaction: string | { transaction_code: string } ] | string | { transaction_code: string }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
             action: approve.url(args, options),
             method: 'post',
         })
@@ -699,7 +699,7 @@ approve.post = (args: { transaction: number | { id: number } } | [transaction: n
  * @see app/Http/Controllers/TransactionController.php:229
  * @route '/transactions/{transaction}/reject'
  */
-export const reject = (args: { transaction: number | { id: number } } | [transaction: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+export const reject = (args: { transaction: string | { transaction_code: string } } | [transaction: string | { transaction_code: string } ] | string | { transaction_code: string }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
     url: reject.url(args, options),
     method: 'post',
 })
@@ -714,13 +714,13 @@ reject.definition = {
  * @see app/Http/Controllers/TransactionController.php:229
  * @route '/transactions/{transaction}/reject'
  */
-reject.url = (args: { transaction: number | { id: number } } | [transaction: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions) => {
+reject.url = (args: { transaction: string | { transaction_code: string } } | [transaction: string | { transaction_code: string } ] | string | { transaction_code: string }, options?: RouteQueryOptions) => {
     if (typeof args === 'string' || typeof args === 'number') {
         args = { transaction: args }
     }
 
-            if (typeof args === 'object' && !Array.isArray(args) && 'id' in args) {
-            args = { transaction: args.id }
+            if (typeof args === 'object' && !Array.isArray(args) && 'transaction_code' in args) {
+            args = { transaction: args.transaction_code }
         }
     
     if (Array.isArray(args)) {
@@ -733,7 +733,7 @@ reject.url = (args: { transaction: number | { id: number } } | [transaction: num
 
     const parsedArgs = {
                         transaction: typeof args.transaction === 'object'
-                ? args.transaction.id
+                ? args.transaction.transaction_code
                 : args.transaction,
                 }
 
@@ -747,7 +747,7 @@ reject.url = (args: { transaction: number | { id: number } } | [transaction: num
  * @see app/Http/Controllers/TransactionController.php:229
  * @route '/transactions/{transaction}/reject'
  */
-reject.post = (args: { transaction: number | { id: number } } | [transaction: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+reject.post = (args: { transaction: string | { transaction_code: string } } | [transaction: string | { transaction_code: string } ] | string | { transaction_code: string }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
     url: reject.url(args, options),
     method: 'post',
 })
@@ -757,7 +757,7 @@ reject.post = (args: { transaction: number | { id: number } } | [transaction: nu
  * @see app/Http/Controllers/TransactionController.php:229
  * @route '/transactions/{transaction}/reject'
  */
-    const rejectForm = (args: { transaction: number | { id: number } } | [transaction: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+    const rejectForm = (args: { transaction: string | { transaction_code: string } } | [transaction: string | { transaction_code: string } ] | string | { transaction_code: string }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
         action: reject.url(args, options),
         method: 'post',
     })
@@ -767,7 +767,7 @@ reject.post = (args: { transaction: number | { id: number } } | [transaction: nu
  * @see app/Http/Controllers/TransactionController.php:229
  * @route '/transactions/{transaction}/reject'
  */
-        rejectForm.post = (args: { transaction: number | { id: number } } | [transaction: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+        rejectForm.post = (args: { transaction: string | { transaction_code: string } } | [transaction: string | { transaction_code: string } ] | string | { transaction_code: string }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
             action: reject.url(args, options),
             method: 'post',
         })
@@ -778,7 +778,7 @@ reject.post = (args: { transaction: number | { id: number } } | [transaction: nu
  * @see app/Http/Controllers/TransactionController.php:246
  * @route '/transactions/{transaction}/return'
  */
-export const markAsReturned = (args: { transaction: number | { id: number } } | [transaction: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+export const markAsReturned = (args: { transaction: string | { transaction_code: string } } | [transaction: string | { transaction_code: string } ] | string | { transaction_code: string }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
     url: markAsReturned.url(args, options),
     method: 'post',
 })
@@ -793,13 +793,13 @@ markAsReturned.definition = {
  * @see app/Http/Controllers/TransactionController.php:246
  * @route '/transactions/{transaction}/return'
  */
-markAsReturned.url = (args: { transaction: number | { id: number } } | [transaction: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions) => {
+markAsReturned.url = (args: { transaction: string | { transaction_code: string } } | [transaction: string | { transaction_code: string } ] | string | { transaction_code: string }, options?: RouteQueryOptions) => {
     if (typeof args === 'string' || typeof args === 'number') {
         args = { transaction: args }
     }
 
-            if (typeof args === 'object' && !Array.isArray(args) && 'id' in args) {
-            args = { transaction: args.id }
+            if (typeof args === 'object' && !Array.isArray(args) && 'transaction_code' in args) {
+            args = { transaction: args.transaction_code }
         }
     
     if (Array.isArray(args)) {
@@ -812,7 +812,7 @@ markAsReturned.url = (args: { transaction: number | { id: number } } | [transact
 
     const parsedArgs = {
                         transaction: typeof args.transaction === 'object'
-                ? args.transaction.id
+                ? args.transaction.transaction_code
                 : args.transaction,
                 }
 
@@ -826,7 +826,7 @@ markAsReturned.url = (args: { transaction: number | { id: number } } | [transact
  * @see app/Http/Controllers/TransactionController.php:246
  * @route '/transactions/{transaction}/return'
  */
-markAsReturned.post = (args: { transaction: number | { id: number } } | [transaction: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+markAsReturned.post = (args: { transaction: string | { transaction_code: string } } | [transaction: string | { transaction_code: string } ] | string | { transaction_code: string }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
     url: markAsReturned.url(args, options),
     method: 'post',
 })
@@ -836,7 +836,7 @@ markAsReturned.post = (args: { transaction: number | { id: number } } | [transac
  * @see app/Http/Controllers/TransactionController.php:246
  * @route '/transactions/{transaction}/return'
  */
-    const markAsReturnedForm = (args: { transaction: number | { id: number } } | [transaction: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+    const markAsReturnedForm = (args: { transaction: string | { transaction_code: string } } | [transaction: string | { transaction_code: string } ] | string | { transaction_code: string }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
         action: markAsReturned.url(args, options),
         method: 'post',
     })
@@ -846,7 +846,7 @@ markAsReturned.post = (args: { transaction: number | { id: number } } | [transac
  * @see app/Http/Controllers/TransactionController.php:246
  * @route '/transactions/{transaction}/return'
  */
-        markAsReturnedForm.post = (args: { transaction: number | { id: number } } | [transaction: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+        markAsReturnedForm.post = (args: { transaction: string | { transaction_code: string } } | [transaction: string | { transaction_code: string } ] | string | { transaction_code: string }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
             action: markAsReturned.url(args, options),
             method: 'post',
         })
