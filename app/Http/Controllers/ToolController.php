@@ -163,6 +163,7 @@ class ToolController extends Controller
             'description' => $item->description,
             'condition' => $item->condition ?? 'baik',
             'availability' => $availableStock > 0 ? 'Tersedia' : 'Habis',
+            'image_url' => $item->image_url,
         ];
     }
 }

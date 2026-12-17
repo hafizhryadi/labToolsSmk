@@ -7,6 +7,7 @@ use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
+use Inertia\Testing\AssertableInertia as Assert;
 use Tests\TestCase;
 
 class ItemImageUploadTest extends TestCase
@@ -60,5 +61,28 @@ class ItemImageUploadTest extends TestCase
         $response->assertRedirect(route('items.create'));
         $response->assertSessionHasErrors('image');
         $this->assertDatabaseMissing('items', ['item_code' => 'ALT-TKJ-011']);
+    }
+
+    public function test_tool_catalog_includes_the_item_image_url(): void
+    {
+        $imageDisk = config('filesystems.image_disk');
+        Storage::fake($imageDisk);
+        $imagePath = UploadedFile::fake()->image('router.png')->store('items', $imageDisk);
+
+        Item::create([
+            'item_code' => 'ALT-TKJ-012',
+            'item_name' => 'Router',
+            'item_type' => 'alat',
+            'item_stock' => 1,
+            'item_unit' => 'unit',
+            'image_path' => $imagePath,
+        ]);
+
+        $this->actingAs(User::factory()->create())
+            ->get(route('tools.index'))
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('tools/index')
+                ->where('items.data.0.image_url', Storage::disk($imageDisk)->url($imagePath)),
+            );
     }
 }
